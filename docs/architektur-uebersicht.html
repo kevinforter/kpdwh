@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPDWP – Architektur-Übersicht</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b6470; --line:#5b6470; --bg:#fbfbfa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1440px; margin:0 auto; padding:32px 24px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:#fff; border:1px solid #e3e5e8; border-radius:12px; padding:16px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .t { font-size:14px; font-weight:600; fill:#1f2328; }
+  .s { font-size:11.5px; fill:#5b6470; }
+  .h { font-size:13px; font-weight:700; fill:#5b6470; letter-spacing:.08em; text-transform:uppercase; }
+  .ct { font-size:15px; font-weight:700; fill:#1f2328; }
+  .flow { stroke:var(--line); stroke-width:1.6; fill:none; marker-end:url(#arr); }
+  .ctrl { stroke:#6a55b5; stroke-width:1.6; fill:none; stroke-dasharray:6 4; marker-end:url(#arrP); }
+  .lbl { font-size:11px; fill:#5b6470; font-style:italic; }
+  .notes { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:20px; }
+  .notes h3 { margin:0 0 6px; font-size:15px; }
+  .notes p, .notes li { color:#333; margin:0; }
+  .notes ul { margin:0; padding-left:18px; }
+  footer { color:var(--muted); font-size:13px; margin-top:24px; }
+  @media print { body{background:#fff} .card{border:none;padding:0} }
+</style>
+</head>
+<body>
+<main>
+<h1>KPDWP – Architektur-Übersicht</h1>
+<p class="sub">Kev's Private Datawarehouse Project · Entwurf v0.1 · Dezember 2026 · Databricks Free Edition + dbt</p>
+
+<div class="card">
+<svg viewBox="0 0 1400 780" role="img" aria-label="Architekturdiagramm: Quellen, Ingestion mit Prefect und dlt, Landing Zone, Databricks mit bronze, silver, gold, dbt und Nutzung">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a55b5"/></marker>
+  </defs>
+
+  <!-- Spaltenköpfe -->
+  <text class="h" x="130" y="48" text-anchor="middle">Quellen</text>
+  <text class="h" x="405" y="48" text-anchor="middle">Ingestion</text>
+  <text class="h" x="675" y="48" text-anchor="middle">Landing</text>
+  <text class="h" x="985" y="48" text-anchor="middle">Data Warehouse</text>
+  <text class="h" x="1285" y="48" text-anchor="middle">Nutzung</text>
+
+  <!-- Quellen -->
+  <g>
+    <rect x="20" y="90"  width="220" height="70" rx="8" fill="#e8f3ea" stroke="#3b8a4f" stroke-width="1.5"/>
+    <text class="t" x="34" y="118">REST Countries</text><text class="s" x="34" y="138">Länder-Stammdaten · JSON</text>
+
+    <rect x="20" y="174" width="220" height="70" rx="8" fill="#fcebdd" stroke="#c2602b" stroke-width="1.5"/>
+    <text class="t" x="34" y="202">ACLED</text><text class="s" x="34" y="222">API · OAuth · JSON/CSV</text>
+
+    <rect x="20" y="258" width="220" height="70" rx="8" fill="#fcebdd" stroke="#c2602b" stroke-width="1.5"/>
+    <text class="t" x="34" y="286">UCDP</text><text class="s" x="34" y="306">GED + Candidate · CSV/API</text>
+
+    <rect x="20" y="342" width="220" height="70" rx="8" fill="#fcebdd" stroke="#c2602b" stroke-width="1.5"/>
+    <text class="t" x="34" y="370">Aid Worker Security DB</text><text class="s" x="34" y="390">CSV-Export</text>
+
+    <rect x="20" y="426" width="220" height="70" rx="8" fill="#e6f0fa" stroke="#2f6db5" stroke-width="1.5"/>
+    <text class="t" x="34" y="454">SLF Datenservice</text><text class="s" x="34" y="474">IMIS · Unfälle · Bulletin</text>
+
+    <rect x="20" y="510" width="220" height="70" rx="8" fill="#e6f0fa" stroke="#2f6db5" stroke-width="1.5"/>
+    <text class="t" x="34" y="538">MeteoSchweiz OGD</text><text class="s" x="34" y="558">STAC API · CSV</text>
+
+    <rect x="20" y="594" width="220" height="70" rx="8" fill="#e6f0fa" stroke="#2f6db5" stroke-width="1.5"/>
+    <text class="t" x="34" y="622">swissALTI3D</text><text class="s" x="34" y="642">STAC · GeoTIFF (COG)</text>
+  </g>
+
+  <!-- Ingestion: Prefect -->
+  <rect x="280" y="70" width="250" height="620" rx="12" fill="#f7f5fd" stroke="#6a55b5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="ct" x="405" y="96" text-anchor="middle">Prefect Cloud</text>
+  <text class="s" x="405" y="114" text-anchor="middle">Managed Work Pool · Schedules · Retries</text>
+
+  <rect x="300" y="130" width="210" height="430" rx="8" fill="#f1eefa" stroke="#6a55b5" stroke-width="1.5"/>
+  <text class="t" x="405" y="300" text-anchor="middle">dlt (dlthub)</text>
+  <text class="s" x="405" y="320" text-anchor="middle">Extract &amp; Load</text>
+  <text class="s" x="405" y="352" text-anchor="middle">REST · Pagination</text>
+  <text class="s" x="405" y="370" text-anchor="middle">inkrementell</text>
+  <text class="s" x="405" y="388" text-anchor="middle">Schema-Evolution</text>
+  <text class="s" x="405" y="406" text-anchor="middle">Ladeprotokoll</text>
+
+  <rect x="300" y="585" width="210" height="90" rx="8" fill="#f1eefa" stroke="#6a55b5" stroke-width="1.5"/>
+  <text class="t" x="405" y="614" text-anchor="middle">Raster-Preprocessing</text>
+  <text class="s" x="405" y="634" text-anchor="middle">rasterio / GDAL</text>
+  <text class="s" x="405" y="652" text-anchor="middle">Höhe · Neigung · Exposition / H3</text>
+
+  <!-- Quellen -> Ingestion -->
+  <path class="flow" d="M240,125 H270 V150 H298"/>
+  <line class="flow" x1="240" y1="209" x2="298" y2="209"/>
+  <line class="flow" x1="240" y1="293" x2="298" y2="293"/>
+  <line class="flow" x1="240" y1="377" x2="298" y2="377"/>
+  <line class="flow" x1="240" y1="461" x2="298" y2="461"/>
+  <line class="flow" x1="240" y1="545" x2="298" y2="545"/>
+  <line class="flow" x1="240" y1="629" x2="298" y2="629"/>
+
+  <!-- Landing -->
+  <rect x="570" y="70" width="210" height="620" rx="12" fill="#fffbef" stroke="#b08a1e" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="ct" x="675" y="96" text-anchor="middle">Landing Zone</text>
+  <text class="s" x="675" y="114" text-anchor="middle">Rohdaten · unveränderlich</text>
+
+  <rect x="585" y="135" width="180" height="150" rx="8" fill="#fff6d9" stroke="#b08a1e" stroke-width="1.5"/>
+  <text class="t" x="675" y="172" text-anchor="middle">UC Volume</text>
+  <text class="s" x="675" y="192" text-anchor="middle">kpdwp.landing</text>
+  <text class="s" x="675" y="222" text-anchor="middle">/&lt;quelle&gt;/&lt;datensatz&gt;/</text>
+  <text class="s" x="675" y="240" text-anchor="middle">load_date=YYYY-MM-DD/</text>
+
+  <rect x="585" y="330" width="180" height="110" rx="8" fill="#fff6d9" stroke="#b08a1e" stroke-width="1.5"/>
+  <text class="t" x="675" y="365" text-anchor="middle">Cloudflare R2</text>
+  <text class="s" x="675" y="385" text-anchor="middle">Parquet-Archiv</text>
+  <text class="s" x="675" y="403" text-anchor="middle">10 GB gratis · kein Egress</text>
+
+  <rect x="585" y="585" width="180" height="90" rx="8" fill="#fff6d9" stroke="#b08a1e" stroke-width="1.5"/>
+  <text class="t" x="675" y="620" text-anchor="middle">Google Drive</text>
+  <text class="s" x="675" y="640" text-anchor="middle">Raster-Archiv (5 TB)</text>
+
+  <!-- Ingestion -> Landing -->
+  <line class="flow" x1="510" y1="210" x2="583" y2="210"/>
+  <line class="flow" x1="510" y1="385" x2="583" y2="385"/>
+  <line class="flow" x1="510" y1="640" x2="583" y2="640"/>
+  <path class="flow" d="M510,605 H548 V265 H583"/>
+  <text class="lbl" x="542" y="500" transform="rotate(-90 542 500)" text-anchor="middle">H3-Aggregate</text>
+
+  <!-- Databricks -->
+  <rect x="820" y="70" width="330" height="470" rx="12" fill="#fff4f1" stroke="#d2452f" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="ct" x="985" y="96" text-anchor="middle">Databricks Free Edition</text>
+  <text class="s" x="985" y="114" text-anchor="middle">Unity Catalog · Catalog kpdwp · Delta</text>
+
+  <rect x="845" y="130" width="280" height="80" rx="8" fill="#f3e2d3" stroke="#9c6b3a" stroke-width="1.5"/>
+  <text class="t" x="985" y="162" text-anchor="middle">bronze</text>
+  <text class="s" x="985" y="182" text-anchor="middle">1:1 Quelle + _loaded_at, _source_file</text>
+
+  <rect x="845" y="240" width="280" height="80" rx="8" fill="#eef0f3" stroke="#7a8494" stroke-width="1.5"/>
+  <text class="t" x="985" y="272" text-anchor="middle">silver</text>
+  <text class="s" x="985" y="292" text-anchor="middle">typisiert · dedupliziert · ISO3 · WGS84</text>
+
+  <rect x="845" y="350" width="280" height="80" rx="8" fill="#fff3c4" stroke="#b8930b" stroke-width="1.5"/>
+  <text class="t" x="985" y="382" text-anchor="middle">gold</text>
+  <text class="s" x="985" y="402" text-anchor="middle">konforme Dims &amp; Facts (Marts)</text>
+
+  <rect x="845" y="460" width="280" height="60" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="1.5"/>
+  <text class="t" x="985" y="486" text-anchor="middle">meta</text>
+  <text class="s" x="985" y="505" text-anchor="middle">Ladeprotokoll · DQ-Resultate</text>
+
+  <line class="flow" x1="985" y1="210" x2="985" y2="238"/>
+  <line class="flow" x1="985" y1="320" x2="985" y2="348"/>
+
+  <!-- Landing -> bronze -->
+  <path class="flow" d="M765,210 H800 V160 H843"/>
+  <path class="flow" d="M765,385 H805 V185 H843"/>
+  <text class="lbl" x="772" y="128">read_files</text>
+
+  <!-- dbt -->
+  <rect x="845" y="580" width="280" height="95" rx="8" fill="#fdeee9" stroke="#e0603c" stroke-width="1.5"/>
+  <text class="t" x="985" y="608" text-anchor="middle">dbt Core + dbt-databricks</text>
+  <text class="s" x="985" y="628" text-anchor="middle">Models · Tests · Docs · elementary</text>
+  <text class="s" x="985" y="646" text-anchor="middle">läuft via GitHub Actions / Databricks Job</text>
+  <path class="ctrl" d="M985,580 V543"/>
+  <text class="lbl" x="995" y="565">baut bronze → gold</text>
+
+  <!-- Prefect triggert dbt -->
+  <path class="ctrl" d="M405,690 V712 H985 V678"/>
+  <text class="lbl" x="700" y="706" text-anchor="middle">triggert dbt nach dem Laden</text>
+
+  <!-- Nutzung -->
+  <rect x="1190" y="150" width="190" height="80" rx="8" fill="#eaf6f6" stroke="#2a8a8a" stroke-width="1.5"/>
+  <text class="t" x="1285" y="184" text-anchor="middle">AI/BI Dashboards</text>
+  <text class="s" x="1285" y="204" text-anchor="middle">+ Genie (Fragen in Sprache)</text>
+
+  <rect x="1190" y="260" width="190" height="80" rx="8" fill="#eaf6f6" stroke="#2a8a8a" stroke-width="1.5"/>
+  <text class="t" x="1285" y="294" text-anchor="middle">ML-Notebooks</text>
+  <text class="s" x="1285" y="314" text-anchor="middle">z. B. Lawinen-Modell</text>
+
+  <rect x="1190" y="370" width="190" height="80" rx="8" fill="#eaf6f6" stroke="#2a8a8a" stroke-width="1.5"/>
+  <text class="t" x="1285" y="404" text-anchor="middle">Datenkatalog</text>
+  <text class="s" x="1285" y="424" text-anchor="middle">Unity Catalog + dbt Docs</text>
+
+  <path class="flow" d="M1125,390 H1160 V190 H1188"/>
+  <path class="flow" d="M1160,300 H1188"/>
+  <path class="flow" d="M1160,390 V410 H1188"/>
+
+  <!-- Legende -->
+  <g transform="translate(20,742)">
+    <rect x="0" y="0" width="16" height="16" rx="3" fill="#e6f0fa" stroke="#2f6db5"/><text class="s" x="22" y="12">Alpin</text>
+    <rect x="80" y="0" width="16" height="16" rx="3" fill="#fcebdd" stroke="#c2602b"/><text class="s" x="102" y="12">Konflikt / Humanitär</text>
+    <rect x="240" y="0" width="16" height="16" rx="3" fill="#e8f3ea" stroke="#3b8a4f"/><text class="s" x="262" y="12">Stammdaten</text>
+    <rect x="350" y="0" width="16" height="16" rx="3" fill="#f1eefa" stroke="#6a55b5"/><text class="s" x="372" y="12">Verarbeitung</text>
+    <rect x="470" y="0" width="16" height="16" rx="3" fill="#fff6d9" stroke="#b08a1e"/><text class="s" x="492" y="12">Speicher</text>
+    <line class="flow" x1="580" y1="8" x2="630" y2="8"/><text class="s" x="638" y="12">Datenfluss</text>
+    <line class="ctrl" x1="730" y1="8" x2="780" y2="8"/><text class="s" x="788" y="12">Steuerung</text>
+  </g>
+</svg>
+</div>
+
+<div class="notes">
+  <div class="card">
+    <h3>Warum die API-Calls ausserhalb von Databricks laufen</h3>
+    <p>In der Free Edition gibt es nur Serverless-Compute, und der ausgehende Internetzugriff ist auf wenige Domains beschränkt. Prefect lädt deshalb alle Daten. Databricks liest nur Dateien, die schon im Volume liegen.</p>
+  </div>
+  <div class="card">
+    <h3>Rohdaten doppelt halten</h3>
+    <p>Das Free-Konto hat kein SLA und kann bei langer Inaktivität gelöscht werden. Darum liegt jede Rohdatei zusätzlich in R2 (bzw. Raster auf Google Drive). Damit lässt sich das DWH jederzeit neu aufbauen.</p>
+  </div>
+  <div class="card">
+    <h3>Schichten</h3>
+    <ul>
+      <li><b>landing</b>: Dateien, partitioniert nach Ladedatum</li>
+      <li><b>bronze</b>: 1:1 Quelle + Metaspalten</li>
+      <li><b>silver</b>: bereinigt, typisiert, vereinheitlicht</li>
+      <li><b>gold</b>: Dimensionen &amp; Facts über beide Themen hinweg</li>
+      <li><b>meta</b>: Ladeprotokoll, Testresultate</li>
+    </ul>
+  </div>
+</div>
+
+<footer>Datenmodell der gold-Schicht: siehe <a href="datenmodell.html">datenmodell.html</a> · Details: architektur.md, tooling.md, quellen.md</footer>
+</main>
+</body>
+</html>

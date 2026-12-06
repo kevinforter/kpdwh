@@ -1,1 +1,27 @@
 ._.*
+.DS_Store
+
+# Secrets – nie committen
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# Dagster lokal
+dagster/dagster_home/storage/
+dagster/dagster_home/logs/
+dagster/dagster_home/history/
+dagster/dagster_home/schedules/
+
+# dbt
+transform/target/
+transform/dbt_packages/
+transform/logs/
+
+# macOS-Metadaten auf exFAT
+._*

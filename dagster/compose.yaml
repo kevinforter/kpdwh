@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DAGSTER_PG_USER}
+      POSTGRES_PASSWORD: ${DAGSTER_PG_PASSWORD}
+      POSTGRES_DB: ${DAGSTER_PG_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  webserver:
+    build: .
+    image: localhost/kpdw-dagster:latest
+    command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "workspace.yaml"]
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      DAGSTER_PG_HOST: postgres
+    volumes:
+      #- ./kpdw:/opt/dagster/app/kpdw          # Code live mounten (braucht /Volumes/T7 in der Machine)
+      - dagster_storage:/opt/dagster/dagster_home/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  daemon:
+    build: .
+    image: localhost/kpdw-dagster:latest
+    command: ["dagster-daemon", "run", "-w", "workspace.yaml"]
+    env_file: .env
+    environment:
+      DAGSTER_PG_HOST: postgres
+    volumes:
+      #- ./kpdw:/opt/dagster/app/kpdw
+      - dagster_storage:/opt/dagster/dagster_home/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  dagster_storage:

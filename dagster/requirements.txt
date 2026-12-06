@@ -1,0 +1,7 @@
+dagster
+dagster-webserver
+dagster-postgres
+databricks-sdk>=0.72   # ab 0.72 Downloads beliebiger Grösse aus Volumes
+# später, wenn du sie brauchst:
+# dagster-dbt
+# dagster-databricks

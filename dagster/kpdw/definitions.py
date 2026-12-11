@@ -5,8 +5,8 @@ from kpdw.archive import landing_archive, landing_archive_job, landing_archive_s
 
 @dg.asset
 def hello_kpdw(context: dg.AssetExecutionContext) -> str:
-    """Test-Asset: prüft, ob Dagster im Podman-Container läuft."""
-    context.log.info("Dagster läuft in Podman.")
+    """Test-Asset: prüft, ob Dagster im Container läuft."""
+    context.log.info("Dagster läuft im Container.")
     return "ok"
 
 

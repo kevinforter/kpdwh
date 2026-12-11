@@ -7,7 +7,6 @@ Benötigte Umgebungsvariablen (siehe .env.example):
   RCLONE_CONFIG_GDRIVE_*              rclone-Remote «gdrive» (Typ, Scope, Token)
 """
 
-from __future__ import annotations
 
 import os
 import tempfile

@@ -16,7 +16,7 @@ services:
 
   webserver:
     build: .
-    image: localhost/kpdw-dagster:latest
+    image: ${KPDW_IMAGE:-localhost/kpdw-dagster:latest}
     command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "workspace.yaml"]
     ports:
       - "3000:3000"
@@ -33,7 +33,7 @@ services:
 
   daemon:
     build: .
-    image: localhost/kpdw-dagster:latest
+    image: ${KPDW_IMAGE:-localhost/kpdw-dagster:latest}
     command: ["dagster-daemon", "run", "-w", "workspace.yaml"]
     env_file: .env
     environment:

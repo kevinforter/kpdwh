@@ -1,6 +1,7 @@
 import dagster as dg
 
 from kpdw.archive import landing_archive, landing_archive_job, landing_archive_schedule
+from kpdw.restcountries import countries_landing, restcountries_job, restcountries_schedule
 
 
 @dg.asset
@@ -11,7 +12,7 @@ def hello_kpdw(context: dg.AssetExecutionContext) -> str:
 
 
 defs = dg.Definitions(
-    assets=[hello_kpdw, landing_archive],
-    jobs=[landing_archive_job],
-    schedules=[landing_archive_schedule],
+    assets=[hello_kpdw, landing_archive, countries_landing],
+    jobs=[landing_archive_job, restcountries_job],
+    schedules=[landing_archive_schedule, restcountries_schedule],
 )

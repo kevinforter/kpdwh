@@ -8,7 +8,7 @@
 | [ACLED](https://acleddata.com/conflict-data/download-data-files) | Politische Gewalt & Proteste, Event-Level | REST API (`/api/acled/read`), Export-Tool | JSON / CSV | myACLED-Konto, OAuth (Passwort-Grant) | Nutzungsbedingungen, keine Weiterverbreitung der Rohdaten |
 | [Aid Worker Security Database](https://www.aidworkersecurity.org/incidents/search) | Angriffe auf humanitäre Helfer | Web-Suche mit Export | CSV / XLSX | ggf. Registrierung | Zitierpflicht, Terms prüfen |
 | [UCDP](https://ucdp.uu.se/downloads/) | GED (Event-Level), Konflikt-/Dyaden-Datensätze, Candidate Events monatlich | Download-Seite + API | CSV / ZIP / JSON | Download frei; API mit Access-Token | CC BY 4.0, Versionen mitführen |
-| [REST Countries](https://restcountries.com/) | Länder-Stammdaten (ISO2/3, Namen, Region, Koordinaten, Grenzen) | REST API | JSON | keine | Open Source; Felder per `?fields=` filtern |
+| [REST Countries](https://restcountries.com/docs/countries) | Länder-Stammdaten (ISO2/3, Namen, Region, Koordinaten, Grenzen) | REST API v5 (`/countries/v5`, `limit`/`offset`) | JSON | API-Key (Bearer), Gratis-Konto | v1–v4 (inkl. v3.1) abgeschaltet; `leaders` nur in Bezahlplänen. Umgesetzt: [restcountries.md](restcountries.md) |
 
 ## Verknüpfungslogik
 

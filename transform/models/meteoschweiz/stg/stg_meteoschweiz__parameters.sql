@@ -2,10 +2,10 @@
 
 with records as (
     select 'smn' as network, *
-    from ({{ csv_records_native(landing_path('raw_meteoschweiz', 'smn_meta_landing', 'smn_meta', '*_meta_parameters.csv'), sep=';', encoding='ISO-8859-1') }})
+    from ({{ csv_records_native(latest_partition('raw_meteoschweiz', 'smn_meta_landing', 'smn_meta') ~ '/*_meta_parameters.csv', sep=';', encoding='ISO-8859-1') }})
     union all
     select 'smn_precip' as network, *
-    from ({{ csv_records_native(landing_path('raw_meteoschweiz', 'smn_precip_meta_landing', 'smn_precip_meta', '*_meta_parameters.csv'), sep=';', encoding='ISO-8859-1') }})
+    from ({{ csv_records_native(latest_partition('raw_meteoschweiz', 'smn_precip_meta_landing', 'smn_precip_meta') ~ '/*_meta_parameters.csv', sep=';', encoding='ISO-8859-1') }})
 ),
 
 typed as (

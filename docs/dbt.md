@@ -51,6 +51,29 @@ pro Datei über die eigene Kopfzeile in eine `map<spaltenname, wert>` umgewandel
 Spaltensätze pro Station nicht, und eine fehlende Spalte gibt NULL statt Fehler. Inkrementelle Läufe lesen nur
 die load_date-Partitionen ab der letzten Ladung minus `landing_lookback_days` (3).
 
+**MeteoSchweiz (seit Patch 0008):** Jede Ladung von `smn_d_recent`, `smn_precip_d_recent` und den Metadaten enthält
+den ganzen aktuellen Stand. Darum liest stg nur die **jüngste** `load_date`-Partition (Makro `latest_partition`,
+ein `LIST` auf den Ordner, ohne Dateiinhalt). Die Tageswerte werden ohne `from_csv`/map geparst: pro Zeile
+`split(';')`, Kopfzeile pro Datei, `posexplode` ins Langformat (Makro `meteoschweiz_daily_long` in
+`transform/macros/meteoschweiz.sql`). Vorher las ein Lauf alle ~30 Partitionen (≈ 9000 Dateien) auf einmal, was
+auf dem Free-Edition-Warehouse die Executors abstürzen liess (`TASK_FAILED_EXECUTOR_LOSS`, Exit 134).
+Falls `LIST` Probleme macht: `--vars '{use_latest_partition: false}'` liest wieder alle Partitionen.
+
+Die **Historie** (`*_d_historical.csv`, gross) liest das normale Modell nicht. Sie wird einmalig bzw. nach einem
+historischen raw-Backfill in Batches geladen:
+
+- Dagster: Job `meteoschweiz_historical_backfill_job` starten (Config `batch_size`, Standard 15 Dateien pro Batch,
+  `networks: [smn, smn_precip]`).
+- oder von Hand: `dbt run-operation backfill_meteoschweiz_historical --args '{batch_size: 10}'`
+  (im Container: `docker compose exec daemon dbt run-operation backfill_meteoschweiz_historical
+  --project-dir /opt/dagster/transform --profiles-dir /opt/dagster/transform --args '{batch_size: 10}'`).
+
+Das Makro merged jeden Batch in `meteoschweiz.stg.measurements_daily` und danach in `mart.fct_weather_daily`.
+Es ist wiederholbar (merge auf `_key`); bricht es ab, einfach mit kleinerem `batch_size` neu starten.
+Voraussetzung: die Gruppe `meteoschweiz` wurde einmal materialisiert (stg und mart existieren).
+
+`DBT_THREADS` steht neu auf 2, damit nicht vier schwere Modelle gleichzeitig auf dem kleinen Warehouse laufen.
+
 **Wichtig:** Das Landing hält nur 30 Tage. Die Historie liegt danach nur noch in `stg` (und im Drive-Archiv).
 Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build --full-refresh` baut stg nicht neu.
 
@@ -86,7 +109,8 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
 4. Committen und pushen. CI baut das Image jetzt aus dem Repo-Root (`docker build -f dagster/Dockerfile .`) und
    erzeugt dabei mit `dbt parse` das Manifest.
 5. Pi: `DATABRICKS_HTTP_PATH` auch in `.env` auf dem Pi, dann `docker compose pull && docker compose up -d --no-build`.
-6. Im Dagster-UI die Gruppen `meteoschweiz` und `slf` einmal ganz materialisieren. Danach die beiden Sensoren einschalten.
+6. Im Dagster-UI die Gruppen `meteoschweiz` und `slf` einmal ganz materialisieren, dann einmal den Job
+   `meteoschweiz_historical_backfill_job` (Historie). Danach die beiden Sensoren einschalten.
 7. Kontrolle:
    ```sql
    SELECT * FROM meteoschweiz.meta.freshness;

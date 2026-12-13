@@ -1,12 +1,13 @@
 -- Stationsstammdaten beider Messnetze (SwissMetNet, Niederschlagsmessnetz), jüngster Stand pro Station.
+-- Liest nur die jüngste Partition (jede Ladung enthält den ganzen Stand).
 -- Quelle: ogd-smn[-precip]_meta_stations.csv, Windows-1252 (gelesen als ISO-8859-1, Spark kennt kein windows-1252), Trennzeichen «;».
 
 with records as (
     select 'smn' as network, *
-    from ({{ csv_records_native(landing_path('raw_meteoschweiz', 'smn_meta_landing', 'smn_meta', '*_meta_stations.csv'), sep=';', encoding='ISO-8859-1') }})
+    from ({{ csv_records_native(latest_partition('raw_meteoschweiz', 'smn_meta_landing', 'smn_meta') ~ '/*_meta_stations.csv', sep=';', encoding='ISO-8859-1') }})
     union all
     select 'smn_precip' as network, *
-    from ({{ csv_records_native(landing_path('raw_meteoschweiz', 'smn_precip_meta_landing', 'smn_precip_meta', '*_meta_stations.csv'), sep=';', encoding='ISO-8859-1') }})
+    from ({{ csv_records_native(latest_partition('raw_meteoschweiz', 'smn_precip_meta_landing', 'smn_precip_meta') ~ '/*_meta_stations.csv', sep=';', encoding='ISO-8859-1') }})
 ),
 
 typed as (

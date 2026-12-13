@@ -13,4 +13,4 @@ kpdw:
       # Nur Fallback: alle Modelle setzen ihren Catalog (meteoschweiz, slf) selbst
       catalog: "{{ env_var('DBT_DEFAULT_CATALOG', 'workspace') }}"
       schema: default
-      threads: "{{ env_var('DBT_THREADS', '4') | as_number }}"
+      threads: "{{ env_var('DBT_THREADS', '2') | as_number }}"

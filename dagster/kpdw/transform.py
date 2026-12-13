@@ -6,15 +6,19 @@
   Lineage direkt an den Landing-Assets.
 - Gerechnet wird auf dem Databricks SQL Warehouse; Dagster schickt nur `dbt build`.
 - Sensoren: Nach einem erfolgreichen Rohdaten-Job startet der dbt-Job des Produkts (beide starten gestoppt).
+- meteoschweiz_historical_backfill_job: lädt die MeteoSchweiz-Historie (…_d_historical) in Batches in stg und
+  mart nach (dbt run-operation backfill_meteoschweiz_historical). Nach einem historical-Backfill der raw-Assets
+  von Hand starten.
 
 Benötigte Umgebungsvariablen: DATABRICKS_HOST, DATABRICKS_TOKEN, DATABRICKS_HTTP_PATH, KPDW_CATALOG
 """
 
 # Kein `from __future__ import annotations`: bricht dg.Config (siehe CI-Fix vom Dez 2026).
 
+import json
 import os
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any, List, Mapping, Optional
 
 import dagster as dg
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
@@ -79,3 +83,27 @@ def meteoschweiz_dbt_after_raw(context: dg.RunStatusSensorContext):
 )
 def slf_dbt_after_raw(context: dg.RunStatusSensorContext):
     return dg.RunRequest(run_key=context.dagster_run.run_id)
+
+
+class MeteoSchweizBackfillConfig(dg.Config):
+    batch_size: int = 15  # Stationsdateien pro Merge; kleiner, wenn das Warehouse trotzdem abbricht
+    networks: List[str] = ["smn", "smn_precip"]
+
+
+@dg.op(description="MeteoSchweiz-Historie in Batches in meteoschweiz.stg.measurements_daily und mart.fct_weather_daily mergen.")
+def meteoschweiz_historical_backfill(
+    context: dg.OpExecutionContext, config: MeteoSchweizBackfillConfig, dbt: DbtCliResource
+) -> None:
+    args = json.dumps({"batch_size": config.batch_size, "networks": config.networks})
+    invocation = dbt.cli(
+        ["run-operation", "backfill_meteoschweiz_historical", "--args", args], manifest=dbt_project.manifest_path
+    )
+    for event in invocation.stream_raw_events():
+        message = event.raw_event.get("info", {}).get("msg")
+        if message:
+            context.log.info(message)
+
+
+@dg.job(description="MeteoSchweiz-Historie nachladen (nach dem historical-Backfill der raw-Assets, im Januar wiederholen).")
+def meteoschweiz_historical_backfill_job():
+    meteoschweiz_historical_backfill()

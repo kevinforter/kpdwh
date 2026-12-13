@@ -1,0 +1,20 @@
+# Build-Kontext ist das Repo-Root (dagster/Dockerfile). Nichts Geheimes und nichts Lokales ins Image.
+**/.env
+**/*.env
+!**/.env.example
+**/._*
+**/.DS_Store
+.git
+.github
+docs
+**/__pycache__
+**/.pytest_cache
+**/.venv
+dagster/dagster_home/storage
+dagster/dagster_home/logs
+dagster/dagster_home/history
+dagster/dagster_home/schedules
+transform/target
+transform/logs
+transform/dbt_packages
+*.patch

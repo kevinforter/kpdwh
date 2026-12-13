@@ -183,3 +183,40 @@
     where modificationTime >= (select coalesce(max(modified_at), timestamp'1900-01-01') from {{ this }})
     {%- endif %}
 {%- endmacro %}
+
+
+{#-
+  Jüngste load_date-Partition eines Datensatzes als Pfad (LIST auf den Ordner, kein Dateiinhalt).
+  Für Datensätze, bei denen jede Ladung den ganzen Stand enthält (MeteoSchweiz recent/historical, Metadaten):
+  ältere Partitionen sind darin enthalten und müssen nicht gelesen werden.
+  Var use_latest_partition: false -> wieder alle Partitionen (Glob), falls LIST Probleme macht.
+-#}
+{% macro latest_partition(source_name, table_name, dataset) -%}
+    {%- set _src = source(source_name, table_name) -%}
+    {%- set base = '/Volumes/' ~ var('raw_catalog') ~ '/' ~ source_name ~ '/landing/' ~ dataset -%}
+    {%- if not execute or not var('use_latest_partition') -%}
+        {{ return(base ~ '/load_date=*') }}
+    {%- endif -%}
+    {%- set res = run_query("LIST '" ~ base ~ "'") -%}
+    {%- set dates = [] -%}
+    {%- for row in res.rows -%}
+        {%- set m = modules.re.search('load_date=([0-9]{4}-[0-9]{2}-[0-9]{2})', (row[0] ~ ' ' ~ row[1])) -%}
+        {%- if m %}{% do dates.append(m.group(1)) %}{% endif -%}
+    {%- endfor -%}
+    {%- if dates | length == 0 -%}
+        {{ exceptions.raise_compiler_error('Keine load_date-Partition in ' ~ base) }}
+    {%- endif -%}
+    {{ return(base ~ '/load_date=' ~ (dates | max)) }}
+{%- endmacro %}
+
+
+{#- Dateinamen in einem Ordner (LIST), sortiert. -#}
+{% macro list_file_names(directory, suffix='.csv') -%}
+    {%- set res = run_query("LIST '" ~ directory ~ "'") -%}
+    {%- set names = [] -%}
+    {%- for row in res.rows -%}
+        {%- set name = (row[1] | string).rstrip('/') -%}
+        {%- if name.endswith(suffix) and not name.startswith('_') %}{% do names.append(name) %}{% endif -%}
+    {%- endfor -%}
+    {{ return(names | sort) }}
+{%- endmacro %}

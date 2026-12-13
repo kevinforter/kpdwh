@@ -1,0 +1,121 @@
+diff --git a/dagster/kpdw/meteoschweiz_core.py b/dagster/kpdw/meteoschweiz_core.py
+index 4b28dc6..615b45c 100644
+--- a/dagster/kpdw/meteoschweiz_core.py
++++ b/dagster/kpdw/meteoschweiz_core.py
+@@ -203,17 +203,42 @@ def download(
+         yield remote, _get(remote.href, http_get, sleep)
+ 
+ 
++def _already_exists(exc: Exception) -> bool:
++    """Databricks meldet «existiert schon» je nach Objekt als AlreadyExists, ResourceAlreadyExists oder BadRequest."""
++    return type(exc).__name__ in {"AlreadyExists", "ResourceAlreadyExists"} or "already exists" in str(exc).lower()
++
++
++def _create(create: Callable[[], object]) -> bool:
++    """Ruft create() auf. False statt Fehler, wenn ein paralleler Lauf das Objekt eben angelegt hat."""
++    try:
++        create()
++    except Exception as exc:
++        if _already_exists(exc):
++            return False
++        raise
++    return True
++
++
+ def ensure_landing_volume(client, catalog: str, schema: str = SCHEMA, volume: str = VOLUME) -> bool:
+-    """Legt Schema und Managed Volume an, falls sie fehlen. True, wenn etwas neu angelegt wurde."""
++    """Legt Schema und Managed Volume an, falls sie fehlen. True, wenn etwas neu angelegt wurde.
++
++    Idempotent auch bei parallel laufenden Assets: «already exists» zwischen Prüfung und Anlegen wird ignoriert.
++    """
+     from databricks.sdk.service.catalog import VolumeType
+ 
+     created = False
+     if schema not in {s.name for s in client.schemas.list(catalog_name=catalog)}:
+-        client.schemas.create(name=schema, catalog_name=catalog, comment="Rohdaten MeteoSchweiz OGD (Dagster)")
+-        created = True
++        created |= _create(
++            lambda: client.schemas.create(
++                name=schema, catalog_name=catalog, comment="Rohdaten MeteoSchweiz OGD (Dagster)"
++            )
++        )
+     if volume not in {v.name for v in client.volumes.list(catalog_name=catalog, schema_name=schema)}:
+-        client.volumes.create(catalog_name=catalog, schema_name=schema, name=volume, volume_type=VolumeType.MANAGED)
+-        created = True
++        created |= _create(
++            lambda: client.volumes.create(
++                catalog_name=catalog, schema_name=schema, name=volume, volume_type=VolumeType.MANAGED
++            )
++        )
+     return created
+ 
+ 
+diff --git a/dagster/tests/test_meteoschweiz_core.py b/dagster/tests/test_meteoschweiz_core.py
+index 8ae5cd7..e45f1db 100644
+--- a/dagster/tests/test_meteoschweiz_core.py
++++ b/dagster/tests/test_meteoschweiz_core.py
+@@ -14,6 +14,7 @@ from meteoschweiz_core import (  # noqa: E402
+     RemoteFile,
+     dataset_name,
+     download,
++    ensure_landing_volume,
+     landing_dir,
+     list_items,
+     list_meta_files,
+@@ -237,3 +238,56 @@ def test_write_partition_without_files_fails():
+     d = landing_dir("kpdwp", "smn_meta", "2026-12-12")
+     with pytest.raises(MeteoSchweizError, match="keine Dateien"):
+         write_partition(SimpleNamespace(files=FakeFiles({})), d, [])
++
++
++# --- Schema/Volume -----------------------------------------------------------
++
++
++class BadRequest(Exception):  # wie databricks.sdk.errors.BadRequest
++    pass
++
++
++class AlreadyExists(Exception):  # wie databricks.sdk.errors.AlreadyExists
++    pass
++
++
++def fake_catalog_client(schema_error=None, volume_error=None):
++    created = []
++
++    def create(kind, error):
++        def _create(**kwargs):
++            if error:
++                raise error
++            created.append(kind)
++
++        return _create
++
++    client = SimpleNamespace(
++        schemas=SimpleNamespace(list=lambda catalog_name: [], create=create("schema", schema_error)),
++        volumes=SimpleNamespace(list=lambda catalog_name, schema_name: [], create=create("volume", volume_error)),
++    )
++    return client, created
++
++
++def test_ensure_landing_volume_creates_missing_objects():
++    pytest.importorskip("databricks.sdk")
++    client, created = fake_catalog_client()
++    assert ensure_landing_volume(client, "kpdwp") is True
++    assert created == ["schema", "volume"]
++
++
++def test_ensure_landing_volume_tolerates_parallel_create():
++    """Zwei Assets laufen gleichzeitig: das andere hat Schema/Volume eben angelegt."""
++    pytest.importorskip("databricks.sdk")
++    client, _ = fake_catalog_client(
++        schema_error=BadRequest("Schema 'raw_meteoschweiz' already exists"),
++        volume_error=AlreadyExists("Volume 'landing' does exist"),
++    )
++    assert ensure_landing_volume(client, "kpdwp") is False
++
++
++def test_ensure_landing_volume_reraises_other_errors():
++    pytest.importorskip("databricks.sdk")
++    client, _ = fake_catalog_client(schema_error=BadRequest("PERMISSION_DENIED"))
++    with pytest.raises(BadRequest, match="PERMISSION_DENIED"):
++        ensure_landing_volume(client, "kpdwp")

@@ -9,6 +9,7 @@ from kpdw.transform import (
     kpdw_dbt_assets,
     meteoschweiz_dbt_after_raw,
     meteoschweiz_dbt_job,
+    meteoschweiz_historical_backfill_job,
     slf_dbt_after_raw,
     slf_dbt_job,
 )
@@ -31,6 +32,7 @@ defs = dg.Definitions(
         slf_weekly_job,
         meteoschweiz_dbt_job,
         slf_dbt_job,
+        meteoschweiz_historical_backfill_job,
     ],
     schedules=[
         landing_archive_schedule,

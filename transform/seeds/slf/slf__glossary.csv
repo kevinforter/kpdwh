@@ -1,0 +1,13 @@
+term,definition
+IMIS,Interkantonales Mess- und Informationssystem: automatische Schnee- und Windstationen
+Messfeld,Manuelles Vergleichsmessfeld; Beobachter misst jeden Morgen HS; HN und HNW
+HS,Schneehöhe (cm)
+HN_1D,Neuschnee der letzten 24 Stunden (cm)
+HNW_1D,Wasserwert des Neuschnees der letzten 24 Stunden (mm)
+SNOWPACK,Schneedeckenmodell des SLF; die IMIS-Tageswerte HS/HN_1D sind davon modelliert
+hyear,Hydrologisches Jahr laut SLF
+CAAML,Standardformat für Lawinenbulletins (Version 5; JSON)
+Gefahrenstufe,1 gering; 2 mässig; 3 erheblich; 4 gross; 5 sehr gross
+Warnregion,Kleinste Region des Lawinenbulletins (ID wie CH-1111)
+Lawinenwinter,1. November bis 31. Mai; z. B. 2025/26
+forecast_date,Tag; für den ein Bulletin gilt (Ende der Gültigkeit in Schweizer Zeit)

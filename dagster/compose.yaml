@@ -15,7 +15,9 @@ services:
     restart: unless-stopped
 
   webserver:
-    build: .
+    build:
+      context: ..                  # Repo-Root, damit transform/ ins Image kommt
+      dockerfile: dagster/Dockerfile
     image: ${KPDW_IMAGE:-localhost/kpdw-dagster:latest}
     command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "workspace.yaml"]
     ports:
@@ -32,7 +34,9 @@ services:
     restart: unless-stopped
 
   daemon:
-    build: .
+    build:
+      context: ..                  # Repo-Root, damit transform/ ins Image kommt
+      dockerfile: dagster/Dockerfile
     image: ${KPDW_IMAGE:-localhost/kpdw-dagster:latest}
     command: ["dagster-daemon", "run", "-w", "workspace.yaml"]
     env_file: .env

@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_slf__stations
+    description: "IMIS-Stationen und manuelle Messfelder, jüngster Stand (slf.stg.stations). record = ganze Zeile als JSON."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: station_network
+        description: "imis (automatisch) oder study_plot (manuelles Messfeld), aus dem Landing-Ordner"
+      - name: station_type
+        description: "IMIS-Typ, z. B. SNOW_FLAT, WIND, FLOWCAPT, SNOW_SLOPE"
+      - name: latitude
+        data_tests: [not_null]
+
+  - name: stg_slf__imis_daily_snow
+    description: "IMIS-Tageswerte HS/HN_1D (SNOWPACK-modelliert, 6 UTC), Archiv + Live-API (slf.stg.imis_daily_snow)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: hs_cm
+        description: "Schneehöhe (cm)"
+      - name: hn_1d_cm
+        description: "Neuschnee der letzten 24 h (cm)"
+
+  - name: stg_slf__study_plot_daily
+    description: "Manuelle Messfelder HS/HN_1D/HNW_1D, Archiv + Live-API (slf.stg.study_plot_daily)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: hnw_1d_mm
+        description: "Wasserwert des Neuschnees der letzten 24 h (mm)"
+
+  - name: stg_slf__imis_measurements
+    description: "IMIS-Messwerte im Langformat (Halbstunde/Niederschlag), Zeit in UTC (slf.stg.imis_measurements). Historie entsteht über die täglichen Läufe."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: parameter
+        description: "Spaltenname der Quelle klein geschrieben, z. B. ta_30min_mean, hs, vw_30min_max"
+
+  - name: stg_slf__bulletins
+    description: "Lawinenbulletins CAAML v5, eine Zeile pro Bulletin und Sprache (slf.stg.bulletins)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: bulletin_json
+        description: "Ganzes Bulletin als JSON-Text"
+
+  - name: stg_slf__avalanche_accidents
+    description: "Lawinenunfälle (alle seit 1970/71) und tödliche Unfälle (seit 1936/37) von EnviDat (slf.stg.avalanche_accidents)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: dataset
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["avalanche_accidents", "fatal_avalanche_accidents"]
+      - name: danger_level
+        description: "Prognostizierte Gefahrenstufe 1–5 laut Bulletin"
+      - name: record
+        description: "Ganze Zeile als JSON, für Spalten, die (noch) nicht typisiert sind"

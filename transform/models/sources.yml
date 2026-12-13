@@ -1,0 +1,39 @@
+version: 2
+
+# Die Rohdaten-Assets aus Dagster. Name der Source = Gruppe, Tabelle = Asset-Name, damit dagster-dbt die
+# dbt-Modelle direkt hinter die raw-Assets hängt (Asset-Key raw_<quelle>/<asset>).
+# Physisch sind es Dateien im Volume /Volumes/<raw_catalog>/<schema>/landing/…, gelesen mit read_files
+# (Makro landing_path), nicht Tabellen.
+
+sources:
+  - name: raw_meteoschweiz
+    description: "MeteoSchweiz OGD (SwissMetNet), Rohdateien von Dagster. Siehe docs/meteoschweiz.md."
+    database: "{{ var('raw_catalog') }}"
+    schema: raw_meteoschweiz
+    tables:
+      - name: smn_meta_landing
+        description: "Ordner smn_meta: ogd-smn_meta_stations/parameters/datainventory.csv (Windows-1252, ;)"
+      - name: smn_data_landing
+        description: "Ordner smn_d_recent, smn_d_historical, …: eine CSV pro Station (;), Zeit in UTC"
+      - name: smn_precip_meta_landing
+        description: "Ordner smn_precip_meta"
+      - name: smn_precip_data_landing
+        description: "Ordner smn_precip_d_recent, smn_precip_d_historical, …"
+
+  - name: raw_slf
+    description: "SLF-Datenservice (CC BY 4.0, Quellenangabe «SLF»), Rohdateien von Dagster. Siehe docs/slf.md."
+    database: "{{ var('raw_catalog') }}"
+    schema: raw_slf
+    tables:
+      - name: stations_landing
+        description: "Ordner imis_stations, study_plot_stations (stations.csv)"
+      - name: live_measurements_landing
+        description: "Ordner imis_measurements_24h, imis_precipitation_24h, imis_daily_snow_api, study_plot_measurements_24h (JSON)"
+      - name: bulletin_landing
+        description: "Ordner bulletin_json (CAAML v5), optional bulletin_geojson"
+      - name: imis_archive_landing
+        description: "Ordner imis_daily_snow (daily_snow.csv), optional imis_by_station"
+      - name: study_plot_archive_landing
+        description: "Ordner study_plot_measurements (all-stations.csv)"
+      - name: avalanche_accidents_landing
+        description: "Ordner avalanche_accidents, fatal_avalanche_accidents (EnviDat-CSV)"

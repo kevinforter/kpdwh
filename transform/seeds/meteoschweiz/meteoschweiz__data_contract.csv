@@ -1,0 +1,12 @@
+attribute,value
+product,meteoschweiz
+title,Wetterdaten MeteoSchweiz (SwissMetNet und Niederschlagsmessnetz)
+owner,Kev
+source,MeteoSchweiz Open Government Data (STAC API data.geo.admin.ch)
+source_url,https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations
+license,Open Government Data (OGD) Schweiz; Quellenangabe Pflicht
+attribution,Quelle: MeteoSchweiz
+refresh,täglich 14:00 Europe/Zurich (Dagster meteoschweiz_job) danach dbt
+timezone,Alle Zeitstempel in UTC
+grain_fct_weather_daily,eine Zeile pro Station und Tag
+interfaces,meteoschweiz.mart.dim_station; meteoschweiz.mart.dim_parameter; meteoschweiz.mart.dim_date; meteoschweiz.mart.fct_weather_daily

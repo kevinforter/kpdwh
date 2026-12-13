@@ -1,0 +1,10 @@
+term,definition
+SwissMetNet,Automatisches Bodenmessnetz von MeteoSchweiz (Collection ogd-smn)
+Niederschlagsmessnetz,Stationen mit Niederschlag und Schnee; oft manuelle Messung (Collection ogd-smn-precip)
+station_abbr,Dreistelliges Stationskürzel von MeteoSchweiz; z. B. ABO = Adelboden
+reference_timestamp,Referenzzeit eines Werts in UTC; bei Tageswerten 00:00 des Messtags
+recent,Datei mit Werten vom 1. Januar bis gestern; wird täglich neu geschrieben
+historical,Datei mit der ganzen Messreihe; wird nur periodisch nachgeführt
+Parameterkürzel,Code wie tre200d0: Grösse (tre = Temperatur) Höhe (200 = 2 m) Granularität (d) Aggregation (0 = Mittel; n = Min; x = Max)
+LV95,Schweizer Landeskoordinaten (EPSG:2056)
+H3,Hexagonales Gitter von Uber; Auflösung 8 ≈ 0.7 km²; verbindet Stationen verschiedener Quellen

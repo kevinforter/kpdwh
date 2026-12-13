@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: mart_slf__dim_station
+    description: "Dimension SLF-Station mit H3-Zelle r8 (slf.mart.dim_station)."
+    columns:
+      - name: station_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_slf__dim_date
+    description: "Kalender ab 1936 mit hydrologischem Jahr und Lawinenwinter (slf.mart.dim_date)."
+    columns:
+      - name: date_day
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_slf__dim_warning_region
+    description: "Warnregionen laut Bulletin (slf.mart.dim_warning_region)."
+    columns:
+      - name: region_id
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_slf__fct_snow_daily
+    description: "Schneehöhe und Neuschnee pro Station und Tag (slf.mart.fct_snow_daily)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: station_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_slf__dim_station')
+                field: station_key
+      - name: method
+        description: "snowpack_model (IMIS) oder manual (Messfeld)"
+  - name: mart_slf__fct_imis_daily
+    description: "IMIS-Tagesaggregate aus Halbstundenwerten (slf.mart.fct_imis_daily); Wind in m/s."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_slf__fct_avalanche_danger_daily
+    description: "Gefahrenstufe pro Warnregion und Tag (slf.mart.fct_avalanche_danger_daily)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: region_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_slf__dim_warning_region')
+                field: region_id
+  - name: mart_slf__fct_avalanche_accident
+    description: "Lawinenunfälle mit H3-Zelle (slf.mart.fct_avalanche_accident). Lizenz CC BY 4.0, Quelle «SLF»."
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: danger_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

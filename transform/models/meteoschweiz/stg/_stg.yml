@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_meteoschweiz__stations
+    description: "Stationen von SwissMetNet (smn) und Niederschlagsmessnetz (smn_precip), typisiert, jüngster Stand. Tabelle meteoschweiz.stg.stations."
+    columns:
+      - name: _key
+        description: "Schlüssel network + station_abbr"
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: network
+        description: "smn = automatische Wetterstationen, smn_precip = Niederschlagsstationen"
+        data_tests: [accepted_values: {arguments: {values: ["smn", "smn_precip"]}}]
+      - name: station_abbr
+        description: "Stationskürzel, z. B. ABO (Adelboden)"
+      - name: height_masl
+        description: "Stationshöhe in m ü. M."
+      - name: latitude
+        description: "WGS84 Breite"
+        data_tests: [not_null]
+      - name: longitude
+        description: "WGS84 Länge"
+        data_tests: [not_null]
+      - name: _source_file
+        description: "Datei im Landing-Volume"
+      - name: _load_date
+        description: "load_date-Partition, aus der die Zeile stammt"
+      - name: _loaded_at
+        description: "Zeitpunkt des dbt-Laufs, der die Zeile geschrieben hat"
+
+  - name: stg_meteoschweiz__parameters
+    description: "Parameter-Katalog von MeteoSchweiz (Kürzel, Beschreibung, Einheit). Tabelle meteoschweiz.stg.parameters."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: parameter
+        description: "Parameterkürzel klein geschrieben, z. B. tre200d0 (Lufttemperatur 2 m, Tagesmittel)"
+      - name: granularity
+        description: "T (10 min), H, D, M, Y"
+      - name: unit
+        description: "Einheit, z. B. °C, mm, cm"
+
+  - name: stg_meteoschweiz__measurements_daily
+    description: "Tageswerte im Langformat (Station, Tag, Parameter, Wert). Persistente Historie: wird nie neu aufgebaut, weil das Landing nur 30 Tage hält. Tabelle meteoschweiz.stg.measurements_daily."
+    columns:
+      - name: _key
+        description: "Schlüssel network + station_abbr + measure_date + parameter"
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: measure_date
+        description: "Messtag (reference_timestamp in UTC, Tageswerte 0 UTC)"
+      - name: parameter
+        description: "Parameterkürzel, siehe stg_meteoschweiz__parameters"
+      - name: value
+        description: "Messwert als Zahl"
+      - name: dataset
+        description: "Landing-Ordner, z. B. smn_d_recent oder smn_d_historical"

@@ -1,0 +1,96 @@
+# dbt-Projekt KPDWP: Data Products auf Databricks (Unity Catalog)
+#
+#   raw (Catalog, schreibt Dagster)          raw_meteoschweiz, raw_slf   Volumes «landing» mit Rohdateien
+#   <data product> (ein Catalog pro Produkt)  stg -> ods -> mart, dazu meta
+#
+# Details und Einrichtung: docs/dbt.md
+name: kpdw
+version: "0.1.0"
+config-version: 2
+profile: kpdw
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Catalog, in den Dagster die Rohdateien schreibt (gleich wie KPDW_CATALOG in dagster/.env)
+  raw_catalog: "{{ env_var('KPDW_CATALOG', 'raw') }}"
+  # Inkrementelle stg-Läufe lesen die load_date-Partitionen ab (letzte geladene - N Tage).
+  # Das Landing hält ohnehin nur 30 Tage (landing_archive).
+  landing_lookback_days: 3
+  # Data Products, für die das Laufprotokoll nach <product>.meta.dbt_run_results geschrieben wird
+  data_products: ["meteoschweiz", "slf"]
+  # SLF: Halbstundenwerte aus dem Archiv (imis_by_station) erst einschalten, wenn der Backfill gelaufen ist
+  slf_include_imis_by_station: false
+  # SLF: Sprache, aus der Regionsnamen und Gefahrenstufen gelesen werden (Stufen sind in allen Sprachen gleich)
+  slf_bulletin_lang: "de"
+
+on-run-end:
+  - "{{ log_run_results(results) }}"
+
+models:
+  kpdw:
+    +persist_docs:
+      relation: true
+      columns: true
+    meteoschweiz:
+      +database: meteoschweiz
+      +tags: ["meteoschweiz"]
+      stg:
+        +schema: stg
+        +materialized: incremental
+        +incremental_strategy: merge
+        +unique_key: _key
+        # Rohdateien bleiben nur 30 Tage im Landing: stg nie neu aufbauen, sonst ist die Historie weg.
+        +full_refresh: false
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
+      meta:
+        +schema: meta
+        +materialized: view
+    slf:
+      +database: slf
+      +tags: ["slf"]
+      stg:
+        +schema: stg
+        +materialized: incremental
+        +incremental_strategy: merge
+        +unique_key: _key
+        +full_refresh: false
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
+      meta:
+        +schema: meta
+        +materialized: view
+
+seeds:
+  kpdw:
+    meteoschweiz:
+      +database: meteoschweiz
+      +schema: meta
+      +tags: ["meteoschweiz"]
+    slf:
+      +database: slf
+      +schema: meta
+      +tags: ["slf"]
+
+data_tests:
+  kpdw:
+    # Zum Start nur warnen: Formate der Quellen sind erst an echten Dateien zu bestätigen.
+    # Schlüssel-Tests (unique/not_null auf _key) stehen in den yml-Dateien auf error.
+    +severity: warn

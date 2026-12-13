@@ -1,0 +1,13 @@
+attribute,value
+product,slf
+title,Schnee und Lawinen (SLF-Datenservice)
+owner,Kev
+source,WSL-Institut für Schnee- und Lawinenforschung SLF (measurement-data.slf.ch; measurement-api.slf.ch; aws.slf.ch; EnviDat)
+source_url,https://www.slf.ch/de/services-und-produkte/slf-datenservice/
+license,CC BY 4.0
+attribution,Quelle: SLF (www.slf.ch)
+refresh,täglich 18:30 (Live-Werte; Bulletin) und Montag 07:00 (Stationen; Archive; Unfälle) Europe/Zurich; danach dbt
+timezone,Messzeiten in UTC; forecast_date des Bulletins in Schweizer Zeit
+grain_fct_snow_daily,eine Zeile pro Station und Tag
+grain_fct_avalanche_danger_daily,eine Zeile pro Warnregion und Tag
+interfaces,slf.mart.dim_station; slf.mart.dim_date; slf.mart.dim_warning_region; slf.mart.fct_snow_daily; slf.mart.fct_imis_daily; slf.mart.fct_avalanche_danger_daily; slf.mart.fct_avalanche_accident

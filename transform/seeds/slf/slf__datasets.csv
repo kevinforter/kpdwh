@@ -1,0 +1,13 @@
+dataset,description,max_age_days,dagster_asset
+imis_stations,IMIS-Stationen,8,raw_slf/stations_landing
+study_plot_stations,Manuelle Messfelder,8,raw_slf/stations_landing
+imis_measurements_24h,IMIS Halbstundenwerte letzte 24 h,2,raw_slf/live_measurements_landing
+imis_precipitation_24h,IMIS Niederschlag letzte 24 h,2,raw_slf/live_measurements_landing
+imis_daily_snow_api,IMIS Tageswerte letzte 7 Tage,2,raw_slf/live_measurements_landing
+study_plot_measurements_24h,Messfelder letzte 24 h,2,raw_slf/live_measurements_landing
+bulletin_json,Lawinenbulletin CAAML v5,2,raw_slf/bulletin_landing
+imis_daily_snow,IMIS Tageswerte ganze Reihe,8,raw_slf/imis_archive_landing
+imis_by_station,IMIS Halbstundenwerte Archiv (Backfill),,raw_slf/imis_archive_landing
+study_plot_measurements,Messfelder ganze Reihe,8,raw_slf/study_plot_archive_landing
+avalanche_accidents,Lawinenunfälle seit 1970/71,8,raw_slf/avalanche_accidents_landing
+fatal_avalanche_accidents,Tödliche Lawinenunfälle seit 1936/37,8,raw_slf/avalanche_accidents_landing

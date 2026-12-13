@@ -4,6 +4,14 @@ from kpdw.archive import landing_archive, landing_archive_job, landing_archive_s
 from kpdw.meteoschweiz import meteoschweiz_assets, meteoschweiz_job, meteoschweiz_schedule
 from kpdw.restcountries import countries_landing, restcountries_job, restcountries_schedule
 from kpdw.slf import slf_assets, slf_daily_job, slf_daily_schedule, slf_weekly_job, slf_weekly_schedule
+from kpdw.transform import (
+    dbt_resource,
+    kpdw_dbt_assets,
+    meteoschweiz_dbt_after_raw,
+    meteoschweiz_dbt_job,
+    slf_dbt_after_raw,
+    slf_dbt_job,
+)
 
 
 @dg.asset
@@ -14,8 +22,16 @@ def hello_kpdw(context: dg.AssetExecutionContext) -> str:
 
 
 defs = dg.Definitions(
-    assets=[hello_kpdw, landing_archive, countries_landing, *meteoschweiz_assets, *slf_assets],
-    jobs=[landing_archive_job, restcountries_job, meteoschweiz_job, slf_daily_job, slf_weekly_job],
+    assets=[hello_kpdw, landing_archive, countries_landing, *meteoschweiz_assets, *slf_assets, kpdw_dbt_assets],
+    jobs=[
+        landing_archive_job,
+        restcountries_job,
+        meteoschweiz_job,
+        slf_daily_job,
+        slf_weekly_job,
+        meteoschweiz_dbt_job,
+        slf_dbt_job,
+    ],
     schedules=[
         landing_archive_schedule,
         restcountries_schedule,
@@ -23,4 +39,6 @@ defs = dg.Definitions(
         slf_daily_schedule,
         slf_weekly_schedule,
     ],
+    sensors=[meteoschweiz_dbt_after_raw, slf_dbt_after_raw],
+    resources={"dbt": dbt_resource},
 )

@@ -2,10 +2,10 @@ name: dagster
 
 on:
   pull_request:
-    paths: ["dagster/**", ".github/workflows/dagster.yml"]
+    paths: ["dagster/**", "transform/**", ".dockerignore", ".github/workflows/dagster.yml"]
   push:
     branches: [main]
-    paths: ["dagster/**", ".github/workflows/dagster.yml"]
+    paths: ["dagster/**", "transform/**", ".dockerignore", ".github/workflows/dagster.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
           pytest -q dagster/tests
 
       - name: Image bauen (amd64, nur lokal)
-        run: docker build -t kpdw-dagster:ci dagster
+        run: docker build -t kpdw-dagster:ci -f dagster/Dockerfile .
 
       - name: Dagster-Definitionen im Image prüfen
         # eigenes, leeres DAGSTER_HOME, damit keine Postgres-Verbindung nötig ist
@@ -60,7 +60,8 @@ jobs:
       # amd64 für den Mac (Podman-Machine) und CI, arm64 für den Raspberry Pi
       - uses: docker/build-push-action@v6
         with:
-          context: dagster
+          context: .
+          file: dagster/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |

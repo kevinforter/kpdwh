@@ -1,0 +1,16 @@
+# Verbindung zum SQL Warehouse. Alles kommt aus Umgebungsvariablen (dagster/.env),
+# die Defaults sind nur Platzhalter, damit `dbt parse` beim Image-Build ohne Secrets läuft.
+kpdw:
+  target: prod
+  outputs:
+    prod:
+      type: databricks
+      # DATABRICKS_HOST darf mit https:// angegeben sein (wie für das Databricks SDK)
+      host: "{{ env_var('DATABRICKS_HOST', 'example.cloud.databricks.com') | replace('https://', '') | replace('/', '') }}"
+      # SQL Warehouse > Connection details > HTTP path, z. B. /sql/1.0/warehouses/abc123
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/placeholder') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', 'placeholder') }}"
+      # Nur Fallback: alle Modelle setzen ihren Catalog (meteoschweiz, slf) selbst
+      catalog: "{{ env_var('DBT_DEFAULT_CATALOG', 'workspace') }}"
+      schema: default
+      threads: "{{ env_var('DBT_THREADS', '4') | as_number }}"

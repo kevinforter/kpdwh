@@ -1,0 +1,116 @@
+# Data Products mit dbt (MeteoSchweiz, SLF)
+
+dbt rechnet auf dem Databricks SQL Warehouse, Dagster steuert (dagster-dbt). Jedes dbt-Modell ist in Dagster ein
+Asset direkt hinter den raw-Assets, die Lineage geht also von der API bis zum Mart.
+
+## Aufbau in Unity Catalog
+
+| Catalog | Schema | Inhalt | Materialisierung |
+|---|---|---|---|
+| `raw` | `raw_meteoschweiz`, `raw_slf` | Volume `landing`: Rohdateien von Dagster, 30 Tage | Dateien |
+| `meteoschweiz`, `slf` | `stg` | typisiert, umbenannt, dedupliziert, 1 Zeile pro Quell-Datensatz. **Persistente Historie** | incremental (merge), nie full-refresh |
+| | `ods` | konform und integriert: Stationen beider Netze, Langformat mit Einheiten, Bulletin zerlegt | table / view |
+| | `mart` | Star-Schema für Auswertungen: `dim_*`, `fct_*` (H3-Zelle als Geo-Brücke) | table / incremental |
+| | `meta` | Ladeprotokoll, Frische, dbt-Lauf- und Testresultate, Data Contract, Glossar | view / table / seed |
+
+Tabellenname = Teil des Modellnamens nach `__`: `models/slf/mart/mart_slf__fct_snow_daily.sql` → `slf.mart.fct_snow_daily`.
+
+### MeteoSchweiz (`meteoschweiz.*`)
+
+- `stg.stations`, `stg.parameters` (Meta-CSVs, Windows-1252 → als ISO-8859-1 gelesen), `stg.measurements_daily`
+  (Tageswerte im Langformat: Station, Tag, Parameter, Wert; recent + historical, jüngste Ladung gewinnt)
+- `ods.station`, `ods.parameter`, `ods.measurement_daily` (View)
+- `mart.dim_station` (H3 r8), `mart.dim_parameter`, `mart.dim_date`, `mart.fct_weather_daily` (breit: Temperatur,
+  Niederschlag, Schnee, Sonne, Wind; inkrementell)
+
+### SLF (`slf.*`)
+
+- `stg.stations`, `stg.imis_daily_snow`, `stg.study_plot_daily`, `stg.imis_measurements` (Langformat),
+  `stg.bulletins` (ganzes CAAML-Bulletin als JSON), `stg.avalanche_accidents`
+- `ods.station`, `ods.snow_daily`, `ods.imis_measurement` (View), `ods.bulletin_danger_rating`,
+  `ods.bulletin_avalanche_problem`, `ods.avalanche_accident`
+- `mart.dim_station`, `mart.dim_date`, `mart.dim_warning_region`, `mart.fct_snow_daily`, `mart.fct_imis_daily`,
+  `mart.fct_avalanche_danger_daily`, `mart.fct_avalanche_accident`
+
+### meta (pro Produkt)
+
+| Tabelle | Quelle |
+|---|---|
+| `load_log` | Dateiliste des Landings (Name, Grösse, Zeit), bleibt nach dem Archivieren erhalten |
+| `freshness` | letzte Ladung pro Datensatz gegen `datasets.max_age_days` → `ok` / `stale` / `missing` |
+| `dbt_run_results` | jedes Modell, jeder Seed und Test pro dbt-Lauf (on-run-end) |
+| `data_contract`, `datasets`, `glossary` | Seeds in `transform/seeds/<produkt>/` |
+
+`_manifest.json` lässt sich aus SQL nicht lesen (Spark ignoriert Dateien mit `_` am Anfang); das Ladeprotokoll
+kommt deshalb aus der Dateiliste.
+
+## Wie die Rohdateien gelesen werden
+
+`read_files` direkt auf das Volume (Makros in `transform/macros/landing.sql`). CSVs werden zeilenweise gelesen und
+pro Datei über die eigene Kopfzeile in eine `map<spaltenname, wert>` umgewandelt. Damit stören unterschiedliche
+Spaltensätze pro Station nicht, und eine fehlende Spalte gibt NULL statt Fehler. Inkrementelle Läufe lesen nur
+die load_date-Partitionen ab der letzten Ladung minus `landing_lookback_days` (3).
+
+**Wichtig:** Das Landing hält nur 30 Tage. Die Historie liegt danach nur noch in `stg` (und im Drive-Archiv).
+Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build --full-refresh` baut stg nicht neu.
+
+## Orchestrierung
+
+- Gruppen `meteoschweiz` und `slf` in Dagster, Jobs `meteoschweiz_dbt_job` und `slf_dbt_job` (`dbt build` = run + test).
+- Sensoren `meteoschweiz_dbt_after_raw` (nach `meteoschweiz_job`) und `slf_dbt_after_raw` (nach `slf_daily_job` /
+  `slf_weekly_job`). Starten gestoppt. Von Hand materialisierte raw-Assets lösen sie nicht aus.
+- Tests stehen zuerst auf `warn` (Formate an echten Dateien bestätigen), Schlüssel-Tests auf `error`.
+
+## Einrichtung
+
+1. Catalogs anlegen (SQL Editor, als Owner des Tokens):
+   ```sql
+   CREATE CATALOG IF NOT EXISTS meteoschweiz COMMENT 'Data Product MeteoSchweiz (OGD, Quelle: MeteoSchweiz)';
+   CREATE CATALOG IF NOT EXISTS slf COMMENT 'Data Product SLF (CC BY 4.0, Quelle: SLF)';
+   ```
+   Die Schemas `stg`, `ods`, `mart`, `meta` legt dbt selbst an. Gehört das Token einem anderen Principal als die
+   Catalogs, braucht es zusätzlich `GRANT USE CATALOG, CREATE SCHEMA ON CATALOG meteoschweiz TO …` (ebenso `slf`)
+   und `GRANT USE CATALOG ON CATALOG raw`, `GRANT USE SCHEMA, READ VOLUME ON SCHEMA raw.raw_meteoschweiz TO …`
+   (ebenso `raw.raw_slf`).
+2. In `dagster/.env`: `DATABRICKS_HTTP_PATH` (SQL Warehouse → Connection details → HTTP path) ergänzen und prüfen,
+   dass `KPDW_CATALOG=raw` ist.
+3. Optional lokal testen (Mac, im Repo-Root):
+   ```bash
+   python3 -m venv .venv && .venv/bin/pip install "dbt-databricks>=1.13,<1.14"
+   set -a; source dagster/.env; set +a
+   cd transform
+   ../.venv/bin/dbt debug --profiles-dir .
+   ../.venv/bin/dbt build --profiles-dir . --select tag:meteoschweiz
+   ../.venv/bin/dbt build --profiles-dir . --select tag:slf
+   ```
+4. Committen und pushen. CI baut das Image jetzt aus dem Repo-Root (`docker build -f dagster/Dockerfile .`) und
+   erzeugt dabei mit `dbt parse` das Manifest.
+5. Pi: `DATABRICKS_HTTP_PATH` auch in `.env` auf dem Pi, dann `docker compose pull && docker compose up -d --no-build`.
+6. Im Dagster-UI die Gruppen `meteoschweiz` und `slf` einmal ganz materialisieren. Danach die beiden Sensoren einschalten.
+7. Kontrolle:
+   ```sql
+   SELECT * FROM meteoschweiz.meta.freshness;
+   SELECT * FROM slf.meta.freshness;
+   SELECT status, resource_type, count(*) FROM slf.meta.dbt_run_results
+   WHERE run_started_at > current_date() - 1 GROUP BY ALL;
+   ```
+
+## An echten Dateien prüfen (erster Lauf)
+
+Gebaut gegen Doku und Beispiele, nicht gegen die Dateien im Volume. Nach dem ersten Lauf ansehen:
+
+- SLF `stations.csv`, `daily_snow.csv`, `all-stations.csv`: Spaltennamen (erwartet `station_code`, `measure_date`,
+  `HS`, `HN_1D`, `HNW_1D`, `lon`, `lat`, `elevation`, `canton_code`, `type`). Spalte `record` in `slf.stg.stations`
+  zeigt die ganze Zeile.
+- EnviDat-Unfälle, v. a. `fatal_avalanche_accidents`: Trennzeichen und Spalten (`record` in `slf.stg.avalanche_accidents`).
+- Bulletin: Struktur der `bulletin-list`-Antwort (`slf.stg.bulletins` leer = anderes Format).
+- MeteoSchweiz-Kürzel für Schnee im Niederschlagsnetz (`hto000d0`, `hns000d0`) und Böen (`fu3010d1`) in
+  `meteoschweiz.mart.dim_parameter` nachsehen; fehlende Kürzel geben nur leere Spalten.
+
+```sql
+-- Kopfzeilen aller SLF-CSVs im Landing
+SELECT DISTINCT regexp_extract(_metadata.file_path, '/landing/([^/]+)/', 1) AS dataset, value AS header
+FROM read_files('/Volumes/raw/raw_slf/landing/*/load_date=*/*.csv', format => 'text')
+WHERE value RLIKE '(^|[,;"])(station_code|avalanche[._]id|date)([,;"]|$)'
+LIMIT 50;
+```

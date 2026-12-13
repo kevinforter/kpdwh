@@ -1,0 +1,7 @@
+dataset,description,max_age_days,dagster_asset
+smn_meta,Metadaten SwissMetNet (Stationen; Parameter; Inventar),2,raw_meteoschweiz/smn_meta_landing
+smn_d_recent,Tageswerte SwissMetNet 1.1. bis gestern,2,raw_meteoschweiz/smn_data_landing
+smn_d_historical,Tageswerte SwissMetNet ganze Reihe (Backfill),,raw_meteoschweiz/smn_data_landing
+smn_precip_meta,Metadaten Niederschlagsmessnetz,2,raw_meteoschweiz/smn_precip_meta_landing
+smn_precip_d_recent,Tageswerte Niederschlagsmessnetz 1.1. bis gestern,2,raw_meteoschweiz/smn_precip_data_landing
+smn_precip_d_historical,Tageswerte Niederschlagsmessnetz ganze Reihe (Backfill),,raw_meteoschweiz/smn_precip_data_landing

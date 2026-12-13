@@ -11,13 +11,14 @@ Diese Entscheide ersetzen die entsprechenden Teile in `architektur.md` (v0.1).
 
 ## Namenskonvention
 
-| Schicht | Schema | Inhalt | Wer schreibt |
+| Schicht | Ort | Inhalt | Wer schreibt |
 |---|---|---|---|
-| Raw | `raw_<quelle>` (z. B. `raw_meteoschweiz`, `raw_acled`) | Managed Volume `landing` für Rohdateien + Tabellen 1:1 zur Quelle mit `_loaded_at`, `_source_file` | Dagster |
-| Staging | `staging_<quelle>` | typisiert, umbenannt, dedupliziert | dbt |
-| Marts | `marts` | konforme Dims & Facts (`dim_country`, `fct_conflict_event`, …) | dbt |
+| Raw | Catalog `raw`, Schema `raw_<quelle>` (z. B. `raw.raw_meteoschweiz`) | Managed Volume `landing` mit Rohdateien | Dagster |
+| Data Product | ein Catalog pro Produkt (`meteoschweiz`, `slf`) mit Schemas `stg` → `ods` → `mart` und `meta` | stg typisiert/dedupliziert (persistente Historie), ods konform, mart Dims & Facts, meta Ladeprotokoll/Frische/Tests/Data Contract | dbt (über dagster-dbt) |
 
-Dateipfad im Volume: `/Volumes/<catalog>/raw_<quelle>/landing/<datensatz>/load_date=YYYY-MM-DD/`
+Transformation rechnet auf Databricks (SQL Warehouse), Dagster orchestriert. Details: [dbt.md](dbt.md).
+
+Dateipfad im Volume: `/Volumes/raw/raw_<quelle>/landing/<datensatz>/load_date=YYYY-MM-DD/`
 
 Hinweis: Weil die Rohdaten nicht mehr zusätzlich in R2/Drive liegen, hängt die Wiederherstellbarkeit am Databricks-Konto (Free Edition, kein SLA). Rohdaten sollten deshalb jederzeit neu aus den Quellen ladbar sein.
 

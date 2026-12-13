@@ -1,0 +1,23 @@
+select
+    accident_key,
+    avalanche_id,
+    accident_date,
+    hydrological_year,
+    canton,
+    municipality,
+    latitude,
+    longitude,
+    case when latitude is not null and longitude is not null then h3_longlatash3string(longitude, latitude, 8) end as h3_cell_r8,
+    coordinates_quality,
+    start_zone_elevation_m,
+    start_zone_aspect,
+    start_zone_inclination_deg,
+    danger_level,
+    danger_level_subdivision,
+    number_dead,
+    number_caught,
+    number_fully_buried,
+    is_fatal,
+    activity,
+    dataset
+from {{ ref('ods_slf__avalanche_accident') }}

@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: mart_meteoschweiz__dim_station
+    description: "Dimension Station (meteoschweiz.mart.dim_station) mit WGS84, LV95 und H3-Zelle r8."
+    columns:
+      - name: station_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: h3_cell_r8
+        description: "H3-Zelle Auflösung 8 (h3_longlatash3string), Brücke zu SLF-Stationen und Unfällen"
+
+  - name: mart_meteoschweiz__dim_parameter
+    description: "Dimension Parameter (meteoschweiz.mart.dim_parameter)."
+    columns:
+      - name: parameter
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+
+  - name: mart_meteoschweiz__dim_date
+    description: "Kalender ab 1864 mit hydrologischem Jahr und Lawinenwinter (meteoschweiz.mart.dim_date)."
+    columns:
+      - name: date_day
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: hydrological_year
+        description: "1.10.–30.9., benannt nach dem Endjahr"
+      - name: avalanche_winter
+        description: "Lawinenwinter Nov–Mai, z. B. 2025/26; sonst NULL"
+
+  - name: mart_meteoschweiz__fct_weather_daily
+    description: "Tageswetter pro Station, breit (meteoschweiz.mart.fct_weather_daily). Einheiten im Spaltennamen; Tagessumme Niederschlag 6–6 UTC laut MeteoSchweiz."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: station_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_meteoschweiz__dim_station')
+                field: station_key
+      - name: measure_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_meteoschweiz__dim_date')
+                field: date_day
+      - name: temp_mean_c
+        description: "tre200d0 Lufttemperatur 2 m, Tagesmittel (°C)"
+      - name: temp_min_c
+        description: "tre200dn Tagesminimum (°C)"
+      - name: temp_max_c
+        description: "tre200dx Tagesmaximum (°C)"
+      - name: precip_mm
+        description: "rre150d0 Niederschlag, Tagessumme 6 UTC bis 6 UTC Folgetag (mm)"
+      - name: snow_depth_auto_cm
+        description: "htoautd0 Schneehöhe automatisch, Morgenmessung 6 UTC (cm)"
+      - name: snow_depth_manual_cm
+        description: "hto000d0 Schneehöhe manuell (cm), v. a. Niederschlagsnetz"
+      - name: fresh_snow_cm
+        description: "hns000d0 Neuschneehöhe (cm)"
+      - name: sunshine_min
+        description: "sre000d0 Sonnenscheindauer (min)"
+      - name: wind_mean_kmh
+        description: "fu3010d0 Windgeschwindigkeit, Tagesmittel (km/h)"
+      - name: gust_max_kmh
+        description: "fu3010d1 Böenspitze (km/h)"

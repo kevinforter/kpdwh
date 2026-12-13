@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: ods_slf__station
+    description: "SLF-Stationen (IMIS + Messfelder), slf.ods.station."
+    columns:
+      - name: station_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: ods_slf__snow_daily
+    description: "Tageswerte Schnee aus IMIS (modelliert) und Messfeldern (manuell), slf.ods.snow_daily."
+    columns:
+      - name: station_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('ods_slf__station')
+                field: station_key
+  - name: ods_slf__imis_measurement
+    description: "IMIS-Messwerte im Langformat (View), slf.ods.imis_measurement."
+  - name: ods_slf__bulletin_danger_rating
+    description: "Gefahrenstufen pro Bulletin, Region und Rating, slf.ods.bulletin_danger_rating."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: danger_level
+        description: "1 gering, 2 mässig, 3 erheblich, 4 gross, 5 sehr gross"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+  - name: ods_slf__bulletin_avalanche_problem
+    description: "Lawinenprobleme pro Bulletin und Region, slf.ods.bulletin_avalanche_problem."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: ods_slf__avalanche_accident
+    description: "Lawinenunfälle ohne Überlappung der beiden EnviDat-Datensätze, slf.ods.avalanche_accident."
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]

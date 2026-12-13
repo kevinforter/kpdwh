@@ -203,17 +203,42 @@ def download(
         yield remote, _get(remote.href, http_get, sleep)
 
 
+def _already_exists(exc: Exception) -> bool:
+    """Databricks meldet «existiert schon» je nach Objekt als AlreadyExists, ResourceAlreadyExists oder BadRequest."""
+    return type(exc).__name__ in {"AlreadyExists", "ResourceAlreadyExists"} or "already exists" in str(exc).lower()
+
+
+def _create(create: Callable[[], object]) -> bool:
+    """Ruft create() auf. False statt Fehler, wenn ein paralleler Lauf das Objekt eben angelegt hat."""
+    try:
+        create()
+    except Exception as exc:
+        if _already_exists(exc):
+            return False
+        raise
+    return True
+
+
 def ensure_landing_volume(client, catalog: str, schema: str = SCHEMA, volume: str = VOLUME) -> bool:
-    """Legt Schema und Managed Volume an, falls sie fehlen. True, wenn etwas neu angelegt wurde."""
+    """Legt Schema und Managed Volume an, falls sie fehlen. True, wenn etwas neu angelegt wurde.
+
+    Idempotent auch bei parallel laufenden Assets: «already exists» zwischen Prüfung und Anlegen wird ignoriert.
+    """
     from databricks.sdk.service.catalog import VolumeType
 
     created = False
     if schema not in {s.name for s in client.schemas.list(catalog_name=catalog)}:
-        client.schemas.create(name=schema, catalog_name=catalog, comment="Rohdaten MeteoSchweiz OGD (Dagster)")
-        created = True
+        created |= _create(
+            lambda: client.schemas.create(
+                name=schema, catalog_name=catalog, comment="Rohdaten MeteoSchweiz OGD (Dagster)"
+            )
+        )
     if volume not in {v.name for v in client.volumes.list(catalog_name=catalog, schema_name=schema)}:
-        client.volumes.create(catalog_name=catalog, schema_name=schema, name=volume, volume_type=VolumeType.MANAGED)
-        created = True
+        created |= _create(
+            lambda: client.volumes.create(
+                catalog_name=catalog, schema_name=schema, name=volume, volume_type=VolumeType.MANAGED
+            )
+        )
     return created
 
 

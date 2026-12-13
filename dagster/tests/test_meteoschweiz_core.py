@@ -14,6 +14,7 @@ from meteoschweiz_core import (  # noqa: E402
     RemoteFile,
     dataset_name,
     download,
+    ensure_landing_volume,
     landing_dir,
     list_items,
     list_meta_files,
@@ -237,3 +238,56 @@ def test_write_partition_without_files_fails():
     d = landing_dir("kpdwp", "smn_meta", "2026-12-12")
     with pytest.raises(MeteoSchweizError, match="keine Dateien"):
         write_partition(SimpleNamespace(files=FakeFiles({})), d, [])
+
+
+# --- Schema/Volume -----------------------------------------------------------
+
+
+class BadRequest(Exception):  # wie databricks.sdk.errors.BadRequest
+    pass
+
+
+class AlreadyExists(Exception):  # wie databricks.sdk.errors.AlreadyExists
+    pass
+
+
+def fake_catalog_client(schema_error=None, volume_error=None):
+    created = []
+
+    def create(kind, error):
+        def _create(**kwargs):
+            if error:
+                raise error
+            created.append(kind)
+
+        return _create
+
+    client = SimpleNamespace(
+        schemas=SimpleNamespace(list=lambda catalog_name: [], create=create("schema", schema_error)),
+        volumes=SimpleNamespace(list=lambda catalog_name, schema_name: [], create=create("volume", volume_error)),
+    )
+    return client, created
+
+
+def test_ensure_landing_volume_creates_missing_objects():
+    pytest.importorskip("databricks.sdk")
+    client, created = fake_catalog_client()
+    assert ensure_landing_volume(client, "kpdwp") is True
+    assert created == ["schema", "volume"]
+
+
+def test_ensure_landing_volume_tolerates_parallel_create():
+    """Zwei Assets laufen gleichzeitig: das andere hat Schema/Volume eben angelegt."""
+    pytest.importorskip("databricks.sdk")
+    client, _ = fake_catalog_client(
+        schema_error=BadRequest("Schema 'raw_meteoschweiz' already exists"),
+        volume_error=AlreadyExists("Volume 'landing' does exist"),
+    )
+    assert ensure_landing_volume(client, "kpdwp") is False
+
+
+def test_ensure_landing_volume_reraises_other_errors():
+    pytest.importorskip("databricks.sdk")
+    client, _ = fake_catalog_client(schema_error=BadRequest("PERMISSION_DENIED"))
+    with pytest.raises(BadRequest, match="PERMISSION_DENIED"):
+        ensure_landing_volume(client, "kpdwp")

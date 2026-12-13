@@ -2,7 +2,7 @@
 
 | Quelle | Inhalt | Zugriff | Format | Auth | Lizenz / Hinweis |
 |---|---|---|---|---|---|
-| [SLF Datenservice](https://www.slf.ch/de/services-und-produkte/slf-datenservice/) | IMIS-Stationsdaten, Lawinenunfälle, Lawinenbulletin, Schneedaten | je Datensatz: API, EnviDat-Download oder Anfrage | CSV / JSON / CAAML | teils frei, teils auf Anfrage | Nutzungsbedingungen je Datensatz prüfen |
+| [SLF Datenservice](https://www.slf.ch/de/services-und-produkte/slf-datenservice/) | IMIS-Stationsdaten, manuelle Messfelder, Lawinenunfälle, Lawinenbulletin | Archiv-Verzeichnisse, Live-API, CAAML-API, EnviDat (CKAN) | CSV / JSON (CAAML v5) | keine | CC BY 4.0, Quellenangabe «SLF». Umgesetzt: [slf.md](slf.md) |
 | [MeteoSchweiz OGD](https://www.meteoschweiz.admin.ch/service-und-publikationen/service/open-data.html) | Messwerte (10 min, h, d, m), Klimadaten, Stationsmetadaten | STAC API (data.geo.admin.ch) | CSV | keine | Open Government Data, Quellenangabe. Umgesetzt (SwissMetNet `ogd-smn`, `ogd-smn-precip`): [meteoschweiz.md](meteoschweiz.md) |
 | [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d) | Digitales Höhenmodell 0.5 m / 2 m | STAC API, Kachel-Download | GeoTIFF (COG), XYZ | keine | OGD swisstopo, Quellenangabe |
 | [ACLED](https://acleddata.com/conflict-data/download-data-files) | Politische Gewalt & Proteste, Event-Level | REST API (`/api/acled/read`), Export-Tool | JSON / CSV | myACLED-Konto, OAuth (Passwort-Grant) | Nutzungsbedingungen, keine Weiterverbreitung der Rohdaten |

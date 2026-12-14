@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: ods_openmeteo__accident_weather_daily
+    description: "Wetter pro Lawinenunfall und Tag (openmeteo.ods.accident_weather_daily). Einheiten: cm, mm, °C, km/h, Grad."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: day_offset
+        description: "0 = Unfalltag, negativ = Tage davor"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [-3, -2, -1, 0]
+                quote: false

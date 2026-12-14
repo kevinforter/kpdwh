@@ -1,4 +1,4 @@
-# Data Products mit dbt (MeteoSchweiz, SLF)
+# Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo)
 
 dbt rechnet auf dem Databricks SQL Warehouse, Dagster steuert (dagster-dbt). Jedes dbt-Modell ist in Dagster ein
 Asset direkt hinter den raw-Assets, die Lineage geht also von der API bis zum Mart.
@@ -31,6 +31,11 @@ Tabellenname = Teil des Modellnamens nach `__`: `models/slf/mart/mart_slf__fct_s
   `ods.bulletin_avalanche_problem`, `ods.avalanche_accident`
 - `mart.dim_station`, `mart.dim_date`, `mart.dim_warning_region`, `mart.fct_snow_daily`, `mart.fct_imis_daily`,
   `mart.fct_avalanche_danger_daily`, `mart.fct_avalanche_accident`
+
+### Open-Meteo (`openmeteo.*`)
+
+- `stg.accident_weather`, `ods.accident_weather_daily`, `mart.fct_accident_weather` (Wetter vor jedem
+  Lawinenunfall, Join über `accident_key`). Details: [openmeteo.md](openmeteo.md).
 
 ### meta (pro Produkt)
 

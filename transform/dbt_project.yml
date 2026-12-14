@@ -28,7 +28,7 @@ vars:
   # MeteoSchweiz: nur die jüngste load_date-Partition lesen (LIST auf das Volume). false = alle Partitionen.
   use_latest_partition: true
   # Data Products, für die das Laufprotokoll nach <product>.meta.dbt_run_results geschrieben wird
-  data_products: ["meteoschweiz", "slf"]
+  data_products: ["meteoschweiz", "slf", "openmeteo"]
   # SLF: Halbstundenwerte aus dem Archiv (imis_by_station) erst einschalten, wenn der Backfill gelaufen ist
   slf_include_imis_by_station: false
   # SLF: Sprache, aus der Regionsnamen und Gefahrenstufen gelesen werden (Stufen sind in allen Sprachen gleich)
@@ -79,6 +79,22 @@ models:
       meta:
         +schema: meta
         +materialized: view
+    openmeteo:
+      # Wetter pro Lawinenunfall (Open-Meteo-Archiv), hängt an slf.mart.fct_avalanche_accident
+      +database: openmeteo
+      +tags: ["openmeteo"]
+      stg:
+        +schema: stg
+        +materialized: incremental
+        +incremental_strategy: merge
+        +unique_key: _key
+        +full_refresh: false
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
 
 seeds:
   kpdw:

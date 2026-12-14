@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_openmeteo__accident_weather
+    description: "Open-Meteo-Antwort pro Lawinenunfall, Tageswerte als Arrays (openmeteo.stg.accident_weather)."
+    columns:
+      - name: _key
+        description: "= accident_key aus slf.mart.fct_avalanche_accident"
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: grid_elevation_m
+        description: "Höhe der Rasterzelle laut Modell, nicht der Anrisszone"

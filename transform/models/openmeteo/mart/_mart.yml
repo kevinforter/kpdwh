@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: mart_openmeteo__fct_accident_weather
+    description: >
+      Wetter vor jedem Lawinenunfall (openmeteo.mart.fct_accident_weather), eine Zeile pro Unfall.
+      Join über accident_key auf slf.mart.fct_avalanche_accident. Quelle Open-Meteo (ERA5), ab 1940.
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: snowfall_d0_cm
+        description: "Neuschnee am Unfalltag (cm)"
+      - name: snowfall_3d_cm
+        description: "Neuschnee in den 3 Tagen vor dem Unfalltag (cm)"
+      - name: snowfall_4d_cm
+        description: "Neuschnee in den 3 Tagen davor plus Unfalltag (cm)"
+      - name: warming_c
+        description: "Tagesmittel am Unfalltag minus Mittel der 3 Tage davor (°C); positiv = Erwärmung"
+      - name: wind_gust_max_4d_kmh
+        description: "Stärkste Böe vom 3. Tag davor bis zum Unfalltag (km/h)"
+      - name: grid_elevation_m
+        description: "Höhe der Rasterzelle laut Modell (m), oft tiefer als die Anrisszone"
+      - name: days
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [4]
+                quote: false

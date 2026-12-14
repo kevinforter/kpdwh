@@ -1,4 +1,4 @@
-"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz und slf.
+"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz, slf und openmeteo.
 
 - Jedes dbt-Modell und jeder Seed wird ein Asset mit Key <catalog>/<schema>/<tabelle>,
   z. B. meteoschweiz/mart/fct_weather_daily, gruppiert nach Data Product (Gruppe meteoschweiz bzw. slf).
@@ -24,6 +24,7 @@ import dagster as dg
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
 from kpdw.meteoschweiz import meteoschweiz_job
+from kpdw.openmeteo import openmeteo_job
 from kpdw.slf import slf_daily_job, slf_weekly_job
 
 # Im Image liegt das Projekt unter /opt/dagster/transform, im Repo unter <root>/transform.
@@ -33,7 +34,7 @@ dbt_project = DbtProject(project_dir=DBT_PROJECT_DIR, profiles_dir=DBT_PROJECT_D
 # Nur bei `dagster dev`: manifest.json neu erzeugen. Im Image erledigt das `dbt parse` beim Build.
 dbt_project.prepare_if_dev()
 
-DATA_PRODUCTS = ("meteoschweiz", "slf")
+DATA_PRODUCTS = ("meteoschweiz", "slf", "openmeteo")
 
 
 class KpdwDbtTranslator(DagsterDbtTranslator):
@@ -61,6 +62,7 @@ meteoschweiz_dbt_job = dg.define_asset_job(
     "meteoschweiz_dbt_job", selection=dg.AssetSelection.groups("meteoschweiz")
 )
 slf_dbt_job = dg.define_asset_job("slf_dbt_job", selection=dg.AssetSelection.groups("slf"))
+openmeteo_dbt_job = dg.define_asset_job("openmeteo_dbt_job", selection=dg.AssetSelection.groups("openmeteo"))
 
 
 @dg.run_status_sensor(
@@ -82,6 +84,17 @@ def meteoschweiz_dbt_after_raw(context: dg.RunStatusSensorContext):
     description="Startet dbt für das Data Product slf nach einem erfolgreichen slf_daily_job oder slf_weekly_job.",
 )
 def slf_dbt_after_raw(context: dg.RunStatusSensorContext):
+    return dg.RunRequest(run_key=context.dagster_run.run_id)
+
+
+@dg.run_status_sensor(
+    run_status=dg.DagsterRunStatus.SUCCESS,
+    monitored_jobs=[openmeteo_job],
+    request_job=openmeteo_dbt_job,
+    default_status=dg.DefaultSensorStatus.STOPPED,
+    description="Startet dbt für das Data Product openmeteo nach einem erfolgreichen openmeteo_job.",
+)
+def openmeteo_dbt_after_raw(context: dg.RunStatusSensorContext):
     return dg.RunRequest(run_key=context.dagster_run.run_id)
 
 

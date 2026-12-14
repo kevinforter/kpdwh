@@ -37,3 +37,11 @@ sources:
         description: "Ordner study_plot_measurements (all-stations.csv)"
       - name: avalanche_accidents_landing
         description: "Ordner avalanche_accidents, fatal_avalanche_accidents (EnviDat-CSV)"
+
+  - name: raw_openmeteo
+    description: "Open-Meteo Historical Weather API (ERA5, CC BY 4.0, Quellenangabe «Open-Meteo»). Siehe docs/openmeteo.md."
+    database: "{{ var('raw_catalog') }}"
+    schema: raw_openmeteo
+    tables:
+      - name: accident_weather_landing
+        description: "Ordner accident_weather: JSONL, eine Zeile pro Lawinenunfall (Tageswerte Unfalltag und 3 Tage davor)"

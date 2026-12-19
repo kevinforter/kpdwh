@@ -24,15 +24,18 @@ from __future__ import annotations
 import html
 import json
 import re
+import socket
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from datetime import date
 from typing import Callable, Iterable
 
 try:  # im Paket (Dagster) bzw. mit kpdw/ im sys.path (Tests)
-    from kpdw.slf_core import HttpGet, RemoteFile, SlfError, _get, default_http_get
+    from kpdw.slf_core import HttpGet, RemoteFile, SlfError, _get
 except ImportError:  # pragma: no cover
-    from slf_core import HttpGet, RemoteFile, SlfError, _get, default_http_get
+    from slf_core import HttpGet, RemoteFile, SlfError, _get
 
 VOLUME = "landing"
 
@@ -54,6 +57,40 @@ _HREF_RE = re.compile(r'href="(?P<href>[^"]+)"', re.IGNORECASE)
 
 class LawinenError(SlfError):
     pass
+
+
+def http_get_with_retries(
+    timeout: float = 60,
+    retries: int = 4,
+    backoff: float = 30,
+    *,
+    opener: Callable[..., object] = urllib.request.urlopen,
+    sleep: Callable[[float], None] = time.sleep,
+    log: Callable[[str], None] = lambda msg: None,
+) -> HttpGet:
+    """http_get wie slf_core.default_http_get, aber Netzwerkfehler (Timeout, Verbindung abgelehnt/abgebrochen)
+    werden mit wachsender Pause wiederholt (30, 60, 120, 240 s). HTTP-Status gehen unverändert an den Aufrufer.
+
+    Hintergrund: Der Pi bekam im Dez 2026 bei avalanche.report nach einigen Anfragen einen TCP-Timeout.
+    """
+
+    def http_get(url: str, headers: dict) -> tuple[int, bytes]:
+        request = urllib.request.Request(url, headers=headers)
+        for attempt in range(retries + 1):
+            try:
+                with opener(request, timeout=timeout) as response:
+                    return response.status, response.read()
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read()
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as exc:
+                if attempt == retries:
+                    raise LawinenError(f"{url} nach {retries + 1} Versuchen nicht erreichbar: {exc}") from exc
+                wait = backoff * 2**attempt
+                log(f"Netzwerkfehler bei {url} ({exc}), neuer Versuch in {wait:.0f} s")
+                sleep(wait)
+        raise AssertionError("unreachable")
+
+    return http_get
 
 
 def landing_dir(catalog: str, schema: str, dataset: str, load_date: str) -> str:
@@ -132,10 +169,10 @@ def parse_anena_links(page_html: str, include_pdfs: bool = False) -> list[Remote
 def anena_files(
     include_pdfs: bool = False,
     *,
-    http_get: HttpGet = default_http_get,
+    http_get: HttpGet | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[RemoteFile]:
-    page = _get(ANENA_PAGE, http_get, sleep).decode("utf-8", "replace")
+    page = _get(ANENA_PAGE, http_get or http_get_with_retries(sleep=sleep), sleep).decode("utf-8", "replace")
     files = parse_anena_links(page, include_pdfs)
     if not any(f.name.lower().endswith((".xlsx", ".xls")) for f in files):
         raise LawinenError(f"keine XLSX-Links auf {ANENA_PAGE} gefunden – Seite umgebaut?")

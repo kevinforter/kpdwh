@@ -28,8 +28,11 @@ ein zweiter Lauf am selben Tag ersetzt die Partition, Schema und Volume legt das
   `avalancheSize`/`avalancheType`, `trigger`, `startZone*` (Exposition, Höhe, Neigung), `slabWidth`, `crownDepthAvg`,
   `dangerRating`, `avalancheProblems`, `involvementsFatalitiesBurials` (Beteiligte, Tote, Verschüttete),
   `incidentDescription`, `attachments` (nur Metadaten, Bilder werden nicht geladen).
-- Standard ist die ganze Reihe ab 1992 (gut 140 kleine Anfragen, 0.5 s Pause), weil Meldungen oft Monate später
-  verifiziert oder ergänzt werden. Nur die letzten Saisons: Config `season_from: -1`.
+- Standard sind die laufende und die zwei vorherigen Saisons (12 Anfragen, 2 s Pause), weil Meldungen oft Monate
+  später verifiziert oder ergänzt werden. Die Historie lädt man einmal von Hand mit Config `season_from: 1992`
+  (gut 140 Anfragen, ca. 5 Minuten).
+- Netzwerkfehler (Timeout, Verbindungsabbruch) werden 4-mal wiederholt, mit 30, 60, 120 und 240 s Pause. Anlass:
+  Der erste Lauf auf dem Pi (Dez 2026, damals 0.5 s Pause, ganze Historie) brach mit einem TCP-Timeout ab.
 - **Lizenz**: CC BY 4.0, Quelle «avalanche.report» bzw. der jeweilige Lawinenwarndienst. **Ausgenommen** sind aus
   LAWIS importierte Ereignisse vor dem 1.10.2026, also fast die ganze Historie. Im privaten DWH okay, nicht
   veröffentlichen. Fair-Use-Policy: Massenabrufe ausserhalb der Spitzenzeiten, eindeutiger User-Agent

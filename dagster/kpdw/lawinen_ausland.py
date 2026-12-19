@@ -31,6 +31,7 @@ from kpdw.lawinen_ausland_core import (
     VOLUME,
     anena_files,
     check_incidents,
+    http_get_with_retries,
     incident_files,
     landing_dir,
     resolve_seasons,
@@ -45,10 +46,12 @@ class EuregioConfig(dg.Config):
     load_date: str = ""  # leer = heute (Europe/Zurich), sonst YYYY-MM-DD
     regions: List[str] = []  # leer = AT-07, AT-02, IT-32-BZ, IT-32-TN
     # Saisons als Startjahr. Werte <= 0 zählen ab der laufenden Saison (0 = laufende, -1 = letzte).
-    # Standard: ganze Reihe ab 1992 (gut 140 kleine Anfragen), weil Meldungen oft Monate später verifiziert werden.
-    season_from: int = 1992
+    # Standard: laufende und zwei vorherige Saisons (12 Anfragen), weil Meldungen oft Monate später verifiziert
+    # werden. Historie einmalig per Config: season_from: 1992 (gut 140 Anfragen).
+    season_from: int = -2
     season_to: int = 0
-    pause_seconds: float = 0.5  # Fair Use: Abstand zwischen den Anfragen
+    pause_seconds: float = 2.0  # Fair Use: Abstand zwischen den Anfragen
+    timeout_seconds: float = 60  # pro Anfrage; Netzwerkfehler werden 4-mal wiederholt (30, 60, 120, 240 s)
 
 
 class AnenaConfig(dg.Config):
@@ -93,10 +96,12 @@ def euregio_incidents_landing(context: dg.AssetExecutionContext, config: Euregio
     context.log.info(f"{len(files)} Anfragen: Regionen {regions}, Saisons {seasons[0]}–{seasons[-1]}")
 
     counts: dict = {}
+    http_get = http_get_with_retries(timeout=config.timeout_seconds, log=context.log.warning)
 
     def checked() -> Iterator[Tuple[RemoteFile, bytes]]:
-        for remote, body in download(_paced(files, config.pause_seconds)):
+        for i, (remote, body) in enumerate(download(_paced(files, config.pause_seconds), http_get=http_get), 1):
             counts[remote.name] = check_incidents(body, remote)
+            context.log.debug(f"{i}/{len(files)} {remote.name}: {counts[remote.name]} Ereignisse")
             yield remote, body
 
     catalog = os.environ["KPDW_CATALOG"]
@@ -134,7 +139,8 @@ def anena_accidents_landing(context: dg.AssetExecutionContext, config: AnenaConf
     catalog = os.environ["KPDW_CATALOG"]
     client = _client(context, catalog, ANENA_SCHEMA, "Rohdaten ANENA, Lawinenunfälle Frankreich (Dagster)")
     directory = landing_dir(catalog, ANENA_SCHEMA, "accidents", load_date)
-    result = write_partition(client, directory, download(_paced(files, 1.0)))
+    http_get = http_get_with_retries(log=context.log.warning)
+    result = write_partition(client, directory, download(_paced(files, 1.0), http_get=http_get))
     context.log.info(f"{result.files} Dateien, {result.bytes} Bytes nach {directory}")
     return dg.MaterializeResult(
         metadata={"load_date": load_date, "path": directory, "files": result.files, "bytes": result.bytes}

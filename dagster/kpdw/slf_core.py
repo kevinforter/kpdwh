@@ -290,7 +290,13 @@ def _create(create: Callable[[], object]) -> bool:
     return True
 
 
-def ensure_landing_volume(client, catalog: str, schema: str = SCHEMA, volume: str = VOLUME) -> bool:
+def ensure_landing_volume(
+    client,
+    catalog: str,
+    schema: str = SCHEMA,
+    volume: str = VOLUME,
+    comment: str = "Rohdaten SLF-Datenservice (Dagster)",
+) -> bool:
     """Legt Schema und Managed Volume an, falls sie fehlen. True, wenn etwas neu angelegt wurde.
 
     Idempotent auch bei parallel laufenden Assets: «already exists» zwischen Prüfung und Anlegen wird ignoriert.
@@ -300,9 +306,7 @@ def ensure_landing_volume(client, catalog: str, schema: str = SCHEMA, volume: st
     created = False
     if schema not in {s.name for s in client.schemas.list(catalog_name=catalog)}:
         created |= _create(
-            lambda: client.schemas.create(
-                name=schema, catalog_name=catalog, comment="Rohdaten SLF-Datenservice (Dagster)"
-            )
+            lambda: client.schemas.create(name=schema, catalog_name=catalog, comment=comment)
         )
     if volume not in {v.name for v in client.volumes.list(catalog_name=catalog, schema_name=schema)}:
         created |= _create(

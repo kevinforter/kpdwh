@@ -1,6 +1,7 @@
 import dagster as dg
 
 from kpdw.archive import landing_archive, landing_archive_job, landing_archive_schedule
+from kpdw.lawinen_ausland import lawinen_ausland_assets, lawinen_ausland_job, lawinen_ausland_schedule
 from kpdw.meteoschweiz import meteoschweiz_assets, meteoschweiz_job, meteoschweiz_schedule
 from kpdw.openmeteo import openmeteo_assets, openmeteo_job, openmeteo_schedule
 from kpdw.restcountries import countries_landing, restcountries_job, restcountries_schedule
@@ -26,7 +27,7 @@ def hello_kpdw(context: dg.AssetExecutionContext) -> str:
 
 
 defs = dg.Definitions(
-    assets=[hello_kpdw, landing_archive, countries_landing, *meteoschweiz_assets, *slf_assets, *openmeteo_assets, kpdw_dbt_assets],
+    assets=[hello_kpdw, landing_archive, countries_landing, *meteoschweiz_assets, *slf_assets, *openmeteo_assets, *lawinen_ausland_assets, kpdw_dbt_assets],
     jobs=[
         landing_archive_job,
         restcountries_job,
@@ -38,6 +39,7 @@ defs = dg.Definitions(
         meteoschweiz_historical_backfill_job,
         openmeteo_job,
         openmeteo_dbt_job,
+        lawinen_ausland_job,
     ],
     schedules=[
         landing_archive_schedule,
@@ -46,6 +48,7 @@ defs = dg.Definitions(
         slf_daily_schedule,
         slf_weekly_schedule,
         openmeteo_schedule,
+        lawinen_ausland_schedule,
     ],
     sensors=[meteoschweiz_dbt_after_raw, slf_dbt_after_raw, openmeteo_dbt_after_raw],
     resources={"dbt": dbt_resource},

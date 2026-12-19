@@ -13,6 +13,7 @@ from lawinen_ausland_core import (  # noqa: E402
     RemoteFile,
     anena_files,
     check_incidents,
+    http_get_with_retries,
     incident_files,
     landing_dir,
     parse_anena_links,
@@ -121,3 +122,56 @@ def test_landing_dir():
         landing_dir("raw", "raw_euregio", "incidents", "2026-12-21")
         == "/Volumes/raw/raw_euregio/landing/incidents/load_date=2026-12-21"
     )
+
+
+class _Resp:
+    status = 200
+
+    def __init__(self, body):
+        self.body = body
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_http_get_retries_network_errors_with_backoff():
+    import urllib.error
+
+    attempts, waits = [], []
+
+    def opener(request, timeout):
+        attempts.append(timeout)
+        if len(attempts) < 3:
+            raise urllib.error.URLError(TimeoutError(110, "Connection timed out"))
+        return _Resp(b"[]")
+
+    http_get = http_get_with_retries(timeout=60, opener=opener, sleep=waits.append)
+    assert http_get("https://avalanche.report/api/incidents", {}) == (200, b"[]")
+    assert waits == [30, 60]
+    assert attempts == [60, 60, 60]
+
+
+def test_http_get_gives_up_after_retries():
+    def opener(request, timeout):
+        raise TimeoutError(110, "Connection timed out")
+
+    http_get = http_get_with_retries(retries=2, opener=opener, sleep=lambda s: None)
+    with pytest.raises(LawinenError, match="nach 3 Versuchen"):
+        http_get("https://avalanche.report/api/incidents", {})
+
+
+def test_http_get_passes_http_errors_through():
+    import io
+    import urllib.error
+
+    def opener(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 400, "Bad Request", {}, io.BytesIO(b"region missing"))
+
+    http_get = http_get_with_retries(opener=opener, sleep=lambda s: pytest.fail("kein Retry bei HTTP-Status"))
+    assert http_get("https://avalanche.report/api/incidents", {}) == (400, b"region missing")

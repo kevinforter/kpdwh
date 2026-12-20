@@ -1,4 +1,5 @@
-"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz, slf, openmeteo, euregio und anena.
+"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz, slf, openmeteo, euregio, anena und
+lawinenunfaelle (Unfälle CH/AT/FR aus den Marts von slf, euregio und anena).
 
 - Jedes dbt-Modell und jeder Seed wird ein Asset mit Key <catalog>/<schema>/<tabelle>,
   z. B. meteoschweiz/mart/fct_weather_daily, gruppiert nach Data Product (Gruppe meteoschweiz bzw. slf).
@@ -35,7 +36,7 @@ dbt_project = DbtProject(project_dir=DBT_PROJECT_DIR, profiles_dir=DBT_PROJECT_D
 # Nur bei `dagster dev`: manifest.json neu erzeugen. Im Image erledigt das `dbt parse` beim Build.
 dbt_project.prepare_if_dev()
 
-DATA_PRODUCTS = ("meteoschweiz", "slf", "openmeteo", "euregio", "anena")
+DATA_PRODUCTS = ("meteoschweiz", "slf", "openmeteo", "euregio", "anena", "lawinenunfaelle")
 
 
 class KpdwDbtTranslator(DagsterDbtTranslator):
@@ -67,6 +68,10 @@ openmeteo_dbt_job = dg.define_asset_job("openmeteo_dbt_job", selection=dg.AssetS
 # Euregio und ANENA kommen aus demselben Rohdaten-Job (lawinen_ausland_job), darum ein gemeinsamer dbt-Job.
 lawinen_ausland_dbt_job = dg.define_asset_job(
     "lawinen_ausland_dbt_job", selection=dg.AssetSelection.groups("euregio", "anena")
+)
+# Lawinenunfälle CH/AT/FR: hat keine Rohdaten, sondern liest die Marts von slf, euregio und anena.
+lawinenunfaelle_dbt_job = dg.define_asset_job(
+    "lawinenunfaelle_dbt_job", selection=dg.AssetSelection.groups("lawinenunfaelle")
 )
 
 
@@ -111,6 +116,17 @@ def openmeteo_dbt_after_raw(context: dg.RunStatusSensorContext):
     description="Startet dbt für die Data Products euregio und anena nach einem erfolgreichen lawinen_ausland_job.",
 )
 def lawinen_ausland_dbt_after_raw(context: dg.RunStatusSensorContext):
+    return dg.RunRequest(run_key=context.dagster_run.run_id)
+
+
+@dg.run_status_sensor(
+    run_status=dg.DagsterRunStatus.SUCCESS,
+    monitored_jobs=[slf_dbt_job, lawinen_ausland_dbt_job],
+    request_job=lawinenunfaelle_dbt_job,
+    default_status=dg.DefaultSensorStatus.STOPPED,
+    description="Baut lawinenunfaelle neu, nachdem slf_dbt_job oder lawinen_ausland_dbt_job erfolgreich lief.",
+)
+def lawinenunfaelle_dbt_after_upstream(context: dg.RunStatusSensorContext):
     return dg.RunRequest(run_key=context.dagster_run.run_id)
 
 

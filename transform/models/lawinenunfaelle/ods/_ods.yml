@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: ods_lawinenunfaelle__accident
+    description: "Lawinenunfälle SLF, Euregio und ANENA in einem Schema, mit gemappten Codes, Abdeckung und Lizenz (lawinenunfaelle.ods.accident)."
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["slf", "euregio", "anena"]
+      - name: activity
+        description: "Gemeinsame Aktivität laut Seed value_map; NULL = Quellcode fehlt im Seed (siehe meta.unmapped_value)"
+        data_tests: [not_null]
+      - name: trigger
+        data_tests: [not_null]
+      - name: avalanche_type
+        data_tests: [not_null]
+      - name: coverage_scope
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["all", "fatal_only", "reported"]
+      - name: danger_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false

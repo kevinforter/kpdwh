@@ -1,0 +1,10 @@
+term,definition
+Lawinenunfall,Lawine mit mindestens einer erfassten (mitgerissenen oder beteiligten) Person; bei Euregio Meldungen mit personInvolvement = Yes oder Beteiligten > 0
+coverage_scope,all = alle Unfälle erfasst; fatal_only = nur tödliche Unfälle erfasst; reported = Meldungen der Warndienste (Vollständigkeit unbekannt); missing = Zeitraum fehlt
+is_shareable,true = Zeile darf mit Quellenangabe weitergegeben werden (CC BY 4.0)
+activity,touring; offpiste; piste; mountaineering; hiking_snowshoe; transport_route; building; work_control; rescue; other; unknown
+trigger,human (Personen; auch Dritte); natural; unknown
+avalanche_type,slab (Schneebrett; FR linéaire); loose (Lockerschnee; FR ponctuel); glide (Gleitschnee); unknown
+avalanche_size_class,EAWS-Lawinengrösse 1–5; nur Euregio und ANENA ab 2024/25
+season,Saison 1. Oktober bis 30. September; z. B. 2024/25; season_year = Startjahr
+value_map,Seed mit der Abbildung der Quellcodes auf die gemeinsamen Werte; fehlende Codes zeigt meta.unmapped_value

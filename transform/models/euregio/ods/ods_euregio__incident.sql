@@ -12,6 +12,8 @@ select
     country,
     avalanche_region,
     nullif(regexp_extract(avalanche_region, '^([A-Z]{2}-[0-9A-Z]+)', 1), '') as region_code,
+    -- Region der Abfrage (aus dem Dateinamen); ältere Meldungen haben oft keine avalancheRegion
+    query_region,
     warning_service,
     location,
     latitude,

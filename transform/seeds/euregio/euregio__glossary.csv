@@ -1,0 +1,9 @@
+term,definition
+avalanche.report,Gemeinsame Lawinenwarnplattform der Euregio Tirol–Südtirol–Trentino; zeigt auch Kärnten
+LAWIS,Lawinen-Informationssystem der österreichischen Warndienste; Quelle der Historie vor Oktober 2026
+seasonYear,Startjahr der Saison (1. Oktober bis 30. September); Saison 2024 = 2024/25
+Mikroregion,Kleinste Warnregion; z. B. AT-07-14-01
+Lawinengrösse,1 klein; 2 mittel; 3 gross; 4 sehr gross; 5 extrem gross
+Gefahrenstufe,1 gering; 2 mässig; 3 erheblich; 4 gross; 5 sehr gross
+Lawinenproblem,Typisches Gefahrenmuster nach EAWS; z. B. persistent_weak_layers; wind_slab; new_snow
+reportStatus,Prüfstatus der Meldung; z. B. Verified

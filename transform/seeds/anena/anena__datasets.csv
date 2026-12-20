@@ -1,0 +1,2 @@
+dataset,description,max_age_days,dagster_asset
+accidents,Lawinenunfälle Frankreich (XLSX; optional PDF-Bilanzen),8,raw_anena/accidents_landing

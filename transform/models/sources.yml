@@ -45,3 +45,19 @@ sources:
     tables:
       - name: accident_weather_landing
         description: "Ordner accident_weather: JSONL, eine Zeile pro Lawinenunfall (Tageswerte Unfalltag und 3 Tage davor)"
+
+  - name: raw_euregio
+    description: "avalanche.report Lawinenereignisse (CC BY 4.0 ausser LAWIS-Importe vor 1.10.2026). Siehe docs/lawinen-ausland.md."
+    database: "{{ var('raw_catalog') }}"
+    schema: raw_euregio
+    tables:
+      - name: incidents_landing
+        description: "Ordner incidents: incidents_<region>_<saison>.json, JSON-Array von Meldungen"
+
+  - name: raw_anena
+    description: "ANENA Lawinenunfälle Frankreich (keine Lizenz angegeben, nur privat). Siehe docs/lawinen-ausland.md."
+    database: "{{ var('raw_catalog') }}"
+    schema: raw_anena
+    tables:
+      - name: accidents_landing
+        description: "Ordner accidents: XLSX-Exporte der Unfalldatenbank (Originaldateinamen), optional PDF-Bilanzen"

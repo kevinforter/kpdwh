@@ -9,6 +9,8 @@ from kpdw.slf import slf_assets, slf_daily_job, slf_daily_schedule, slf_weekly_j
 from kpdw.transform import (
     dbt_resource,
     kpdw_dbt_assets,
+    lawinen_ausland_dbt_after_raw,
+    lawinen_ausland_dbt_job,
     meteoschweiz_dbt_after_raw,
     meteoschweiz_dbt_job,
     meteoschweiz_historical_backfill_job,
@@ -40,6 +42,7 @@ defs = dg.Definitions(
         openmeteo_job,
         openmeteo_dbt_job,
         lawinen_ausland_job,
+        lawinen_ausland_dbt_job,
     ],
     schedules=[
         landing_archive_schedule,
@@ -50,6 +53,6 @@ defs = dg.Definitions(
         openmeteo_schedule,
         lawinen_ausland_schedule,
     ],
-    sensors=[meteoschweiz_dbt_after_raw, slf_dbt_after_raw, openmeteo_dbt_after_raw],
+    sensors=[meteoschweiz_dbt_after_raw, slf_dbt_after_raw, openmeteo_dbt_after_raw, lawinen_ausland_dbt_after_raw],
     resources={"dbt": dbt_resource},
 )

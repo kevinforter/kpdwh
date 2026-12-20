@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: mart_euregio__dim_date
+    description: "Kalender ab 1992 mit hydrologischem Jahr und Lawinenwinter (euregio.mart.dim_date)."
+    columns:
+      - name: date_day
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_euregio__fct_avalanche_incident
+    description: "Lawinenereignisse Tirol/Kärnten (Euregio) mit H3-Zelle r8 (euregio.mart.fct_avalanche_incident). Quelle «avalanche.report»; Zeilen mit is_open_license = false nicht veröffentlichen."
+    columns:
+      - name: incident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: incident_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_euregio__dim_date')
+                field: date_day
+  - name: mart_euregio__fct_incident_avalanche_problem
+    description: "Lawinenprobleme pro Ereignis (euregio.mart.fct_incident_avalanche_problem)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: incident_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_euregio__fct_avalanche_incident')
+                field: incident_key

@@ -1,0 +1,11 @@
+term,definition
+ANENA,Association Nationale pour l'Étude de la Neige et des Avalanches
+Sphinx,Unfalldatenbank der ANENA; Quelle der XLSX-Exporte
+BRA,Bulletin d'estimation du Risque d'Avalanche (französisches Lawinenbulletin)
+Massif,Gebirgsmassiv; Warnregion des BRA (z. B. Belledonne; Vanoise); in den Daten erst ab 2024/25
+Gefahrenstufe,1 faible; 2 limité; 3 marqué; 4 fort; 5 très fort
+Saison,1. Oktober bis 30. September; z. B. 2024/25
+file_family,Zeitraum der Quelldatei laut Dateiname (z. B. 1980-1990); jüngste Ladung pro Zeitraum gilt
+code accident,Kennung der ANENA: Saison (z. B. 2425); Département; laufende Nummer
+SAT,Situation avalanche typique (Lawinenproblem); SAT1 und SAT2 ab 2024/25
+ZD,Zone de départ (Anrissgebiet)

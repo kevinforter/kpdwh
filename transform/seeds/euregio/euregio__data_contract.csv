@@ -1,0 +1,12 @@
+attribute,value
+product,euregio
+title,Lawinenereignisse Euregio Tirol–Südtirol–Trentino und Kärnten (avalanche.report)
+owner,Kev
+source,Lawinenwarndienste Tirol; Südtirol; Trentino; Kärnten über avalanche.report (API /api/incidents)
+source_url,https://avalanche.report/incidents
+license,CC BY 4.0 ausser aus LAWIS importierte Ereignisse vor dem 1.10.2026 (nur privat nutzen; Spalte is_open_license)
+attribution,Quelle: avalanche.report bzw. der jeweilige Lawinenwarndienst
+refresh,Montag 04:15 Europe/Zurich (laufende und zwei vorherige Saisons); Historie ab 1992 einmalig per Backfill; danach dbt
+timezone,incident_at in UTC; incident_date in Lokalzeit Europe/Vienna
+grain_fct_avalanche_incident,eine Zeile pro Meldung (UUID)
+interfaces,euregio.mart.dim_date; euregio.mart.fct_avalanche_incident; euregio.mart.fct_incident_avalanche_problem

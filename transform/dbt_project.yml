@@ -1,6 +1,6 @@
 # dbt-Projekt KPDWP: Data Products auf Databricks (Unity Catalog)
 #
-#   raw (Catalog, schreibt Dagster)          raw_meteoschweiz, raw_slf   Volumes «landing» mit Rohdateien
+#   raw (Catalog, schreibt Dagster)          raw_meteoschweiz, raw_slf, … Volumes «landing» mit Rohdateien
 #   <data product> (ein Catalog pro Produkt)  stg -> ods -> mart, dazu meta
 #
 # Details und Einrichtung: docs/dbt.md
@@ -28,11 +28,16 @@ vars:
   # MeteoSchweiz: nur die jüngste load_date-Partition lesen (LIST auf das Volume). false = alle Partitionen.
   use_latest_partition: true
   # Data Products, für die das Laufprotokoll nach <product>.meta.dbt_run_results geschrieben wird
-  data_products: ["meteoschweiz", "slf", "openmeteo"]
+  data_products: ["meteoschweiz", "slf", "openmeteo", "euregio", "anena"]
   # SLF: Halbstundenwerte aus dem Archiv (imis_by_station) erst einschalten, wenn der Backfill gelaufen ist
   slf_include_imis_by_station: false
   # SLF: Sprache, aus der Regionsnamen und Gefahrenstufen gelesen werden (Stufen sind in allen Sprachen gleich)
   slf_bulletin_lang: "de"
+  # ANENA: Blatt/Bereich der XLSX (dataAddress), z. B. "Feuil1". Leer = erstes Blatt.
+  anena_excel_data_address: ""
+  # ANENA: 1 = Kopfzeile in Zeile 1 (Stand Dez 2026). 0 = Kopfzeile suchen (Zelle beginnt mit «Date»), falls
+  # ANENA Titelzeilen einfügt.
+  anena_excel_header_rows: 1
 
 on-run-end:
   - "{{ log_run_results(results) }}"
@@ -96,6 +101,46 @@ models:
         +schema: mart
         +materialized: table
 
+    euregio:
+      # Lawinenereignisse avalanche.report (Tirol, Kärnten, Südtirol, Trentino)
+      +database: euregio
+      +tags: ["euregio"]
+      stg:
+        +schema: stg
+        +materialized: incremental
+        +incremental_strategy: merge
+        +unique_key: _key
+        # Historie ab 1992 liegt nur einmal (Backfill) im Landing: stg nie neu aufbauen.
+        +full_refresh: false
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
+      meta:
+        +schema: meta
+        +materialized: view
+    anena:
+      # Lawinenunfälle Frankreich (ANENA-XLSX)
+      +database: anena
+      +tags: ["anena"]
+      stg:
+        +schema: stg
+        +materialized: incremental
+        +incremental_strategy: merge
+        +unique_key: _key
+        +full_refresh: false
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
+      meta:
+        +schema: meta
+        +materialized: view
+
 seeds:
   kpdw:
     meteoschweiz:
@@ -106,6 +151,14 @@ seeds:
       +database: slf
       +schema: meta
       +tags: ["slf"]
+    euregio:
+      +database: euregio
+      +schema: meta
+      +tags: ["euregio"]
+    anena:
+      +database: anena
+      +schema: meta
+      +tags: ["anena"]
 
 data_tests:
   kpdw:

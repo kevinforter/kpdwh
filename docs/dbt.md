@@ -1,4 +1,4 @@
-# Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo)
+# Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo, Euregio, ANENA)
 
 dbt rechnet auf dem Databricks SQL Warehouse, Dagster steuert (dagster-dbt). Jedes dbt-Modell ist in Dagster ein
 Asset direkt hinter den raw-Assets, die Lineage geht also von der API bis zum Mart.
@@ -7,8 +7,8 @@ Asset direkt hinter den raw-Assets, die Lineage geht also von der API bis zum Ma
 
 | Catalog | Schema | Inhalt | Materialisierung |
 |---|---|---|---|
-| `raw` | `raw_meteoschweiz`, `raw_slf` | Volume `landing`: Rohdateien von Dagster, 30 Tage | Dateien |
-| `meteoschweiz`, `slf` | `stg` | typisiert, umbenannt, dedupliziert, 1 Zeile pro Quell-Datensatz. **Persistente Historie** | incremental (merge), nie full-refresh |
+| `raw` | `raw_meteoschweiz`, `raw_slf`, `raw_openmeteo`, `raw_euregio`, `raw_anena` | Volume `landing`: Rohdateien von Dagster, 30 Tage | Dateien |
+| `meteoschweiz`, `slf`, `openmeteo`, `euregio`, `anena` | `stg` | typisiert, umbenannt, dedupliziert, 1 Zeile pro Quell-Datensatz. **Persistente Historie** | incremental (merge), nie full-refresh |
 | | `ods` | konform und integriert: Stationen beider Netze, Langformat mit Einheiten, Bulletin zerlegt | table / view |
 | | `mart` | Star-Schema für Auswertungen: `dim_*`, `fct_*` (H3-Zelle als Geo-Brücke) | table / incremental |
 | | `meta` | Ladeprotokoll, Frische, dbt-Lauf- und Testresultate, Data Contract, Glossar | view / table / seed |
@@ -36,6 +36,31 @@ Tabellenname = Teil des Modellnamens nach `__`: `models/slf/mart/mart_slf__fct_s
 
 - `stg.accident_weather`, `ods.accident_weather_daily`, `mart.fct_accident_weather` (Wetter vor jedem
   Lawinenunfall, Join über `accident_key`). Details: [openmeteo.md](openmeteo.md).
+
+### Euregio (`euregio.*`)
+
+Lawinenereignisse von avalanche.report (Tirol ab 1992, Kärnten; Südtirol/Trentino noch leer).
+
+- `stg.incidents` (eine Zeile pro Meldung, Schlüssel = UUID, jüngste Ladung gewinnt; ganze Meldung in
+  `incident_json`)
+- `ods.incident` (Gefahrenstufe und Lawinengrösse als Zahl, Datum in Lokalzeit, `is_open_license`),
+  `ods.incident_avalanche_problem`
+- `mart.dim_date`, `mart.fct_avalanche_incident` (H3 r8), `mart.fct_incident_avalanche_problem`
+
+`is_open_license = false` heisst: Ereignis vor dem 1.10.2026, also (fast sicher) LAWIS-Import, nicht CC BY.
+Nicht veröffentlichen. Details: [lawinen-ausland.md](lawinen-ausland.md).
+
+### ANENA (`anena.*`)
+
+Lawinenunfälle Frankreich aus den XLSX der ANENA (1980/81–2022/23 und 2024/25; vor 1999/2000 nur tödliche).
+
+- `stg.accidents` (eine Zeile pro Tabellenzeile, ganze Zeile in `record`), `ods.accident` (aktueller Stand pro
+  Zeitraum), `mart.dim_date`, `mart.fct_avalanche_accident`
+
+Die XLSX liest das Makro `excel_records` (`transform/macros/excel.sql`): jüngste Partition, jede Datei einzeln mit
+`read_files(format => 'excel', headerRows => 1)` (oder Kopfzeile suchen mit `headerRows => 0`), Spaltennamen
+klein und ohne Akzente. Die Sphinx-Exporte (18 Spalten) und die Tabelle 2024/25 (37 Spalten) landen in einem
+Modell; was eine Datei nicht hat, bleibt NULL. Keine Lizenz angegeben: nur privat.
 
 ### meta (pro Produkt)
 
@@ -85,6 +110,8 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
 ## Orchestrierung
 
 - Gruppen `meteoschweiz` und `slf` in Dagster, Jobs `meteoschweiz_dbt_job` und `slf_dbt_job` (`dbt build` = run + test).
+- Gruppen `euregio` und `anena`, gemeinsamer Job `lawinen_ausland_dbt_job`, Sensor `lawinen_ausland_dbt_after_raw`
+  (nach `lawinen_ausland_job`, startet gestoppt).
 - Sensoren `meteoschweiz_dbt_after_raw` (nach `meteoschweiz_job`) und `slf_dbt_after_raw` (nach `slf_daily_job` /
   `slf_weekly_job`). Starten gestoppt. Von Hand materialisierte raw-Assets lösen sie nicht aus.
 - Tests stehen zuerst auf `warn` (Formate an echten Dateien bestätigen), Schlüssel-Tests auf `error`.
@@ -95,6 +122,8 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
    ```sql
    CREATE CATALOG IF NOT EXISTS meteoschweiz COMMENT 'Data Product MeteoSchweiz (OGD, Quelle: MeteoSchweiz)';
    CREATE CATALOG IF NOT EXISTS slf COMMENT 'Data Product SLF (CC BY 4.0, Quelle: SLF)';
+   CREATE CATALOG IF NOT EXISTS euregio COMMENT 'Data Product Euregio-Lawinenereignisse (avalanche.report; LAWIS-Historie nicht offen lizenziert)';
+   CREATE CATALOG IF NOT EXISTS anena COMMENT 'Data Product ANENA-Lawinenunfälle Frankreich (keine Lizenz, nur privat)';
    ```
    Die Schemas `stg`, `ods`, `mart`, `meta` legt dbt selbst an. Gehört das Token einem anderen Principal als die
    Catalogs, braucht es zusätzlich `GRANT USE CATALOG, CREATE SCHEMA ON CATALOG meteoschweiz TO …` (ebenso `slf`)

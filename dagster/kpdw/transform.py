@@ -1,4 +1,4 @@
-"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz, slf und openmeteo.
+"""dbt-Projekt (transform/) als Dagster-Assets: Data Products meteoschweiz, slf, openmeteo, euregio und anena.
 
 - Jedes dbt-Modell und jeder Seed wird ein Asset mit Key <catalog>/<schema>/<tabelle>,
   z. B. meteoschweiz/mart/fct_weather_daily, gruppiert nach Data Product (Gruppe meteoschweiz bzw. slf).
@@ -23,6 +23,7 @@ from typing import Any, List, Mapping, Optional
 import dagster as dg
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
+from kpdw.lawinen_ausland import lawinen_ausland_job
 from kpdw.meteoschweiz import meteoschweiz_job
 from kpdw.openmeteo import openmeteo_job
 from kpdw.slf import slf_daily_job, slf_weekly_job
@@ -34,7 +35,7 @@ dbt_project = DbtProject(project_dir=DBT_PROJECT_DIR, profiles_dir=DBT_PROJECT_D
 # Nur bei `dagster dev`: manifest.json neu erzeugen. Im Image erledigt das `dbt parse` beim Build.
 dbt_project.prepare_if_dev()
 
-DATA_PRODUCTS = ("meteoschweiz", "slf", "openmeteo")
+DATA_PRODUCTS = ("meteoschweiz", "slf", "openmeteo", "euregio", "anena")
 
 
 class KpdwDbtTranslator(DagsterDbtTranslator):
@@ -63,6 +64,10 @@ meteoschweiz_dbt_job = dg.define_asset_job(
 )
 slf_dbt_job = dg.define_asset_job("slf_dbt_job", selection=dg.AssetSelection.groups("slf"))
 openmeteo_dbt_job = dg.define_asset_job("openmeteo_dbt_job", selection=dg.AssetSelection.groups("openmeteo"))
+# Euregio und ANENA kommen aus demselben Rohdaten-Job (lawinen_ausland_job), darum ein gemeinsamer dbt-Job.
+lawinen_ausland_dbt_job = dg.define_asset_job(
+    "lawinen_ausland_dbt_job", selection=dg.AssetSelection.groups("euregio", "anena")
+)
 
 
 @dg.run_status_sensor(
@@ -95,6 +100,17 @@ def slf_dbt_after_raw(context: dg.RunStatusSensorContext):
     description="Startet dbt für das Data Product openmeteo nach einem erfolgreichen openmeteo_job.",
 )
 def openmeteo_dbt_after_raw(context: dg.RunStatusSensorContext):
+    return dg.RunRequest(run_key=context.dagster_run.run_id)
+
+
+@dg.run_status_sensor(
+    run_status=dg.DagsterRunStatus.SUCCESS,
+    monitored_jobs=[lawinen_ausland_job],
+    request_job=lawinen_ausland_dbt_job,
+    default_status=dg.DefaultSensorStatus.STOPPED,
+    description="Startet dbt für die Data Products euregio und anena nach einem erfolgreichen lawinen_ausland_job.",
+)
+def lawinen_ausland_dbt_after_raw(context: dg.RunStatusSensorContext):
     return dg.RunRequest(run_key=context.dagster_run.run_id)
 
 

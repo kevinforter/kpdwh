@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: ods_anena__accident
+    description: "Lawinenunfälle Frankreich, aktueller Stand pro Zeitraum (anena.ods.accident). Quelle «ANENA», keine Lizenz: nur privat."
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: is_fatal_only_period
+        description: "true vor der Saison 1999/2000: laut ANENA damals nur tödliche Unfälle erfasst"
+      - name: activity
+        description: "activité récréative (z. B. hors-piste, randonnée, alpinisme) oder sonst non récréative"
+      - name: danger_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]

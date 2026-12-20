@@ -1,0 +1,2 @@
+dataset,description,max_age_days,dagster_asset
+incidents,Lawinenereignisse pro Region und Saison (JSON),8,raw_euregio/incidents_landing

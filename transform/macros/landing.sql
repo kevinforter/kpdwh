@@ -190,11 +190,12 @@
   Für Datensätze, bei denen jede Ladung den ganzen Stand enthält (MeteoSchweiz recent/historical, Metadaten):
   ältere Partitionen sind darin enthalten und müssen nicht gelesen werden.
   Var use_latest_partition: false -> wieder alle Partitionen (Glob), falls LIST Probleme macht.
+  always_list=true: immer einen konkreten Ordner liefern (für Leser, die Dateien einzeln ansprechen, z. B. Excel).
 -#}
-{% macro latest_partition(source_name, table_name, dataset) -%}
+{% macro latest_partition(source_name, table_name, dataset, always_list=false) -%}
     {%- set _src = source(source_name, table_name) -%}
     {%- set base = '/Volumes/' ~ var('raw_catalog') ~ '/' ~ source_name ~ '/landing/' ~ dataset -%}
-    {%- if not execute or not var('use_latest_partition') -%}
+    {%- if not execute or (not var('use_latest_partition') and not always_list) -%}
         {{ return(base ~ '/load_date=*') }}
     {%- endif -%}
     {%- set res = run_query("LIST '" ~ base ~ "'") -%}

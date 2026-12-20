@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_euregio__incidents
+    description: "Lawinenereignisse avalanche.report, eine Zeile pro Meldung, jüngste Ladung (euregio.stg.incidents). Persistente Historie: die Reihe ab 1992 liegt nur einmal im Landing."
+    columns:
+      - name: _key
+        description: "UUID der Meldung (id)"
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: query_region
+        description: "Region der Abfrage (Dateiname), z. B. AT-07. Nicht zwingend die Region des Ereignisses."
+      - name: season_year
+        description: "Startjahr der Saison laut Dateiname (1.10.–30.9.)"
+      - name: incident_at
+        description: "Zeitpunkt des Ereignisses (dateTime, mit Offset geparst, in UTC gespeichert)"
+        data_tests: [not_null]
+      - name: report_status
+        description: "z. B. Verified"
+      - name: avalanche_region
+        description: "Mikroregion des Ereignisses, z. B. AT-07-14-01"
+      - name: crown_depth_avg
+        description: "Mittlere Anrisshöhe laut Quelle (Einheit an echten Daten prüfen, vermutlich cm)"
+      - name: slab_width
+        description: "Anrissbreite laut Quelle (Einheit an echten Daten prüfen, vermutlich m)"
+      - name: incident_json
+        description: "Ganze Meldung als JSON-Text"

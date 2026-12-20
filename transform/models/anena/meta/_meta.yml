@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: meta_anena__load_log
+    description: "Ladeprotokoll aller Dateien im Landing raw_anena (anena.meta.load_log)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: meta_anena__freshness
+    description: "Frische pro Datensatz gegen die Kadenz im Seed datasets (anena.meta.freshness)."
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["ok"]
+              config:
+                where: "max_age_days is not null"
+
+seeds:
+  - name: anena__data_contract
+    description: "Data Contract: Owner, Lizenz, Quellenangabe (anena.meta.data_contract)."
+  - name: anena__datasets
+    description: "Erwartete Datensätze im Landing und maximales Alter in Tagen (anena.meta.datasets)."
+    config:
+      column_types: {dataset: string, description: string, max_age_days: int, dagster_asset: string}
+  - name: anena__glossary
+    description: "Fachbegriffe (anena.meta.glossary)."

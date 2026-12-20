@@ -46,8 +46,7 @@ ein zweiter Lauf am selben Tag ersetzt die Partition, Schema und Volume legt das
 - Vor 1999/2000 nur tödliche Unfälle, danach alle erfassten. Die Saison 2023/24 gibt es nur als PDF-Bilanz
   (`include_pdfs: true`).
 - **Lizenz**: keine angegeben. Nur privat nutzen, Quelle «ANENA» nennen.
-- XLSX liest Databricks mit `read_files(..., format => 'excel')` (Excel-Support, Beta); die Spalten sind noch nicht angeschaut (beim
-  dbt-Staging).
+- XLSX liest Databricks mit `read_files(..., format => 'excel')` (Excel-Support, Beta), siehe Data Products unten.
 
 ## Was nicht drin ist (Entscheid)
 
@@ -55,6 +54,55 @@ ein zweiter Lauf am selben Tag ersetzt die Partition, Schema und Volume legt das
   `bollettini.aineva.it/albina_files/<datum>/`, ab Nov 2024), keine Unfalldaten.
 - **data-avalanche.org**: keine API, XLS-Export nur auf Anfrage per Mail; nicht scrapen.
 - **LAWIS** (ganz Österreich): nicht geprüft, die alte `lawis_api` antwortete im Dez 2026 mit HTTP 500.
+
+## Data Products (dbt): `euregio.*` und `anena.*`
+
+Zwei Catalogs, gleiches Muster wie SLF (stg → ods → mart, meta). Modelle unter `transform/models/euregio/` und
+`transform/models/anena/`, Übersicht in [dbt.md](dbt.md). In Dagster die Gruppen `euregio` und `anena`, Job
+`lawinen_ausland_dbt_job`, Sensor `lawinen_ausland_dbt_after_raw` (nach `lawinen_ausland_job`).
+
+**Euregio** liest die JSON-Dateien als Ganzes und zerlegt jede Meldung mit `from_json` (Zahlen als Text
+deklariert und mit `try_cast` gewandelt, damit ein Typwechsel in alten Meldungen nicht die ganze Zeile leert).
+Schlüssel ist die UUID der Meldung; jede Woche kommen die letzten drei Saisons neu, die jüngste Ladung gewinnt.
+Die Reihe ab 1992 kommt nur aus dem einmaligen Backfill (`season_from: 1992`) und liegt danach nur in
+`euregio.stg.incidents`: **der erste dbt-Lauf muss passieren, solange diese Partition im Landing liegt (30 Tage)**,
+sonst den Backfill wiederholen.
+
+**ANENA** liest nur die jüngste Partition (jede Ladung enthält alle Dateien), jede XLSX einzeln
+(Makro `excel_records`, `headerRows => 1`). Geprüft an den echten Dateien (Dez 2026, 2291 Unfälle):
+
+| Dateien | Spalten | Besonderheiten |
+|---|---|---|
+| 5 × Sphinx-Export 1980/81–2022/23 | 18: `code accident`, `saison`, `date`, `département`, `commune`, `altitude`, `orientation`, `nb emportés`, `nb ensevelis tête`, `nb décédés`, `nb blessés`, `nb indemnes`, `activité récréative`, `non récréative`, `BRA`, `type départ`, `cause départ`, `dénivelé` | BRA erst ab 1990/91, kein Massiv, keine Koordinaten |
+| Tableau 2024/25 | 37, zusätzlich u. a. `massif`, `site`, `coordonnées ZD` (Grad/Min/Sek-Text), `inclinaison` (Klasse), `SAT1`/`SAT2` (Lawinenproblem), `taille_avalanche`, `largeur cassure` | Koordinaten bei gut der Hälfte, einzelne Tippfehler (dann NULL) |
+
+Spaltennamen werden normalisiert (klein, ohne Akzente: `nb décédés` → `nb_decedes`), Spalten, die eine Datei nicht
+hat, bleiben NULL, die ganze Zeile steht in `record`. Schlüssel ist `code accident` + Unfalldatum + Zeitraum der
+Datei (`file_family` aus dem Dateinamen, `1980-1990` …, `2024-2025`): der Code ist nicht ganz eindeutig
+(`0607-38-07` steht für zwei Unfälle). `ods` nimmt pro Zeitraum die Zeilen der jüngsten Ladung. Vor 1999/2000 nur
+tödliche Unfälle (`is_fatal_only_period`), 2023/24 fehlt (nur PDF).
+
+Fügt ANENA einmal Titelzeilen über der Kopfzeile ein: Var `anena_excel_header_rows: 0` (sucht dann die Zeile, in der
+eine Zelle mit «Date» beginnt). Daten auf einem anderen Blatt: Var `anena_excel_data_address`.
+
+### Nach dem ersten Lauf prüfen
+
+Beide Modelle sind mit Spark 4.3 an echten Daten getestet (Euregio: Tirol 2005/06 und 2024/25; ANENA: alle 6 XLSX).
+Nicht lokal testbar war nur, wie Databricks' Excel-Leser (Beta) Datums- und Zahlenzellen als Text ausgibt.
+In den Tiroler Meldungen fehlen `dangerRating`, `reportStatus` und `country` (bleiben NULL); die Lawinengrösse
+kommt als `small`/`medium`/`large` und wird zu 1–3.
+
+```sql
+-- ANENA: Zeilen und gefüllte Spalten pro Datei (erwartet 218, 257, 806, 575, 309, 126)
+SELECT file_family, count(*) AS n, count(accident_code) AS code, count(altitude_m) AS hoehe,
+       sum(number_dead) AS tote, count(danger_level) AS bra, count(latitude) AS lat
+FROM anena.stg.accidents GROUP BY ALL ORDER BY 1;
+-- Euregio: Ereignisse pro Saison und Region
+SELECT season, region_code, count(*), sum(number_dead) FROM euregio.ods.incident GROUP BY ALL ORDER BY 1, 2;
+```
+
+- Weniger ANENA-Zeilen als erwartet: `date_raw` ansehen (Datumsformat), notfalls Var `anena_excel_header_rows: 0`.
+- Euregio-Einheiten von `slab_width` und `crown_depth_avg` (vermutlich m und cm) an einer bekannten Meldung prüfen.
 
 ## Schedule
 

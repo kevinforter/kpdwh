@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: ods_euregio__incident
+    description: "Lawinenereignisse bereinigt (euregio.ods.incident). is_open_license = false: LAWIS-Import vor 1.10.2026, nur privat nutzen."
+    columns:
+      - name: incident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: incident_date
+        description: "Tag des Ereignisses in Lokalzeit (Europe/Vienna)"
+      - name: danger_level
+        description: "Gefahrenstufe 1–5 laut Meldung"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+      - name: avalanche_size_class
+        description: "Lawinengrösse 1–5"
+  - name: ods_euregio__incident_avalanche_problem
+    description: "Lawinenprobleme pro Ereignis (euregio.ods.incident_avalanche_problem)."
+    columns:
+      - name: _key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: problem_type
+        description: "CAAML-Problem, z. B. persistent_weak_layers, wind_slab, new_snow"

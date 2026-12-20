@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_anena__accidents
+    description: "Lawinenunfälle Frankreich aus den ANENA-XLSX, eine Zeile pro Unfall und Datei-Zeitraum, jüngste Ladung (anena.stg.accidents). record = ganze Zeile als JSON (Spaltennamen normalisiert)."
+    columns:
+      - name: _key
+        description: "Hash aus file_family, code_accident (ohne Code: Hash der Zeile) und Unfalldatum"
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: accident_code
+        description: "code accident der ANENA, z. B. 2425-38-01 (Saison, Département, Nummer)"
+        data_tests: [not_null]
+      - name: file_family
+        description: "Zeitraum der Quelldatei laut Dateiname, z. B. 1980-1990 oder 2024-2025"
+      - name: accident_date
+        description: "Unfalldatum"
+      - name: date_raw
+        description: "Datum wie gelesen (zum Prüfen des Formats)"
+      - name: number_fully_buried
+        description: "Bis 2022/23 «nb ensevelis tête» (Kopf verschüttet), ab 2024/25 «ensevelis totalement»"
+      - name: danger_level
+        description: "Gefahrenstufe laut BRA 1–5 (vor 1990 nicht erfasst)"
+      - name: inclination_class
+        description: "Hangneigung als Klasse, z. B. 35-39, >45 (nur 2024/25)"
+      - name: avalanche_problem_1
+        description: "SAT1, Lawinenproblem auf Französisch, z. B. Neige Ventée (nur 2024/25)"
+      - name: latitude
+        description: "Aus «coordonnées ZD» (Grad/Minuten/Sekunden) umgerechnet, nur 2024/25 und nicht immer gefüllt"

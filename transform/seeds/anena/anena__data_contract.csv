@@ -1,0 +1,13 @@
+attribute,value
+product,anena
+title,Lawinenunfälle Frankreich (ANENA)
+owner,Kev
+source,Association Nationale pour l'Étude de la Neige et des Avalanches (ANENA); XLSX-Exporte der Unfalldatenbank Sphinx
+source_url,https://anena.org/accidents/archives-et-donnees-daccidents-davalanche-en-france/
+license,keine angegeben: nur privat nutzen; nicht veröffentlichen
+attribution,Quelle: ANENA
+refresh,Montag 04:15 Europe/Zurich (alle Dateien jedes Mal); danach dbt
+timezone,Unfalldatum ohne Zeit (Lokaldatum Frankreich)
+coverage,Saisons 1980/81–2022/23 und 2024/25; vor 1999/2000 nur tödliche Unfälle; 2023/24 nur als PDF (nicht enthalten)
+grain_fct_avalanche_accident,eine Zeile pro Unfall laut Datei
+interfaces,anena.mart.dim_date; anena.mart.fct_avalanche_accident

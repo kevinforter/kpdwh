@@ -7,5 +7,5 @@ Themen: Lawinen/Wetter/Terrain (Schweiz) sowie Konflikt- und humanitäre Sicherh
 - [Architektur-Skizze](docs/architektur.md)
 - [Tooling-Vorschläge](docs/tooling.md)
 - [Quellen-Steckbriefe](docs/quellen.md)
-- [Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo)](docs/dbt.md)
+- [Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo, Euregio, ANENA)](docs/dbt.md)
 - [Open-Meteo: Wetter pro Lawinenunfall](docs/openmeteo.md)

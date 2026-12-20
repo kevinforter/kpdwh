@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: mart_lawinenunfaelle__dim_date
+    description: "Kalender ab 1936 mit hydrologischem Jahr und Lawinenwinter (lawinenunfaelle.mart.dim_date)."
+    columns:
+      - name: date_day
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+  - name: mart_lawinenunfaelle__fct_avalanche_accident
+    description: >
+      Lawinenunfälle Schweiz (SLF), Tirol/Kärnten (Euregio) und Frankreich (ANENA), eine Zeile pro Unfall und Quelle
+      (lawinenunfaelle.mart.fct_avalanche_accident). NUR PRIVAT: enthält LAWIS-Historie und ANENA ohne Lizenz.
+      Für Vergleiche immer coverage_scope beachten.
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: accident_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('mart_lawinenunfaelle__dim_date')
+                field: date_day
+      - name: source
+        description: "slf, euregio oder anena"
+      - name: country
+        description: "ISO-Land: CH, AT (bzw. IT), FR"
+      - name: region_code
+        description: "CH-<Kanton>, AT-07 (Tirol), AT-02 (Kärnten), FR-<Département>"
+      - name: activity
+        description: "touring, offpiste, piste, mountaineering, hiking_snowshoe, transport_route, building, work_control, rescue, other, unknown"
+      - name: trigger
+        description: "human, natural, unknown (SLF liefert keinen Auslöser: unknown)"
+      - name: avalanche_type
+        description: "slab, loose, glide, unknown"
+      - name: avalanche_size_class
+        description: "EAWS 1–5; nur Euregio und ANENA ab 2024/25"
+      - name: number_caught
+        description: "Erfasste/mitgerissene Personen (SLF number_caught, Euregio numberInvolved, ANENA emportés)"
+      - name: number_injured
+        description: "Verletzte; SLF liefert keine"
+      - name: coverage_scope
+        description: "all = alle Unfälle erfasst, fatal_only = nur tödliche (SLF bis 1970, ANENA bis 1999), reported = Meldungen der Warndienste (Tirol, Vollständigkeit unbekannt)"
+      - name: is_shareable
+        description: "true = darf mit Quellenangabe (attribution) weitergegeben werden"
+      - name: license
+        description: "Lizenz dieser Zeile"
+  - name: mart_lawinenunfaelle__fct_avalanche_accident_public
+    description: >
+      Öffentliche Schnittstelle (View, lawinenunfaelle.mart.fct_avalanche_accident_public): nur Zeilen mit
+      is_shareable = true, mit Lizenz und Quellenangabe pro Zeile. Nur diese View nach aussen geben.
+    columns:
+      - name: accident_key
+        data_tests: [unique: {config: {severity: error}}, not_null: {config: {severity: error}}]
+      - name: license
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["CC BY 4.0"]
+              config:
+                severity: error
+  - name: mart_lawinenunfaelle__agg_accident_season
+    description: "Unfälle pro Quelle und Saison mit coverage_scope (lawinenunfaelle.mart.agg_accident_season)."

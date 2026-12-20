@@ -1,0 +1,8 @@
+source,valid_from,valid_to,scope,area,note
+slf,1936-10-01,1970-09-30,fatal_only,ganze Schweiz,nur tödliche Unfälle (EnviDat fatal_avalanche_accidents)
+slf,1970-10-01,,all,ganze Schweiz,alle gemeldeten Unfälle mit erfassten Personen (EnviDat avalanche_accidents)
+euregio,1992-10-01,,reported,Tirol (AT-07); vereinzelt Kärnten (AT-02),Meldungen der Warndienste; vor etwa 2015 deutlich weniger Meldungen; nur Ereignisse mit beteiligten Personen
+anena,1980-10-01,1999-09-30,fatal_only,ganz Frankreich,laut ANENA vor 1999/2000 nur tödliche Unfälle
+anena,1999-10-01,2023-09-30,all,ganz Frankreich,alle Unfälle der Datenbank Sphinx
+anena,2023-10-01,2024-09-30,missing,ganz Frankreich,Saison 2023/24 nur als PDF veröffentlicht: fehlt
+anena,2024-10-01,,all,ganz Frankreich,Tabelle der Saison 2024/25 (mit Massiv; Koordinaten; Lawinengrösse)

@@ -28,7 +28,7 @@ vars:
   # MeteoSchweiz: nur die jüngste load_date-Partition lesen (LIST auf das Volume). false = alle Partitionen.
   use_latest_partition: true
   # Data Products, für die das Laufprotokoll nach <product>.meta.dbt_run_results geschrieben wird
-  data_products: ["meteoschweiz", "slf", "openmeteo", "euregio", "anena"]
+  data_products: ["meteoschweiz", "slf", "openmeteo", "euregio", "anena", "lawinenunfaelle"]
   # SLF: Halbstundenwerte aus dem Archiv (imis_by_station) erst einschalten, wenn der Backfill gelaufen ist
   slf_include_imis_by_station: false
   # SLF: Sprache, aus der Regionsnamen und Gefahrenstufen gelesen werden (Stufen sind in allen Sprachen gleich)
@@ -140,6 +140,21 @@ models:
       meta:
         +schema: meta
         +materialized: view
+    lawinenunfaelle:
+      # Lawinenunfälle CH/AT/FR in einem Schema. Liest nur die Marts von slf, euregio und anena (kein stg,
+      # keine eigenen Rohdaten). Privat: mart.fct_avalanche_accident; nach aussen nur
+      # mart.fct_avalanche_accident_public (is_shareable = true).
+      +database: lawinenunfaelle
+      +tags: ["lawinenunfaelle"]
+      ods:
+        +schema: ods
+        +materialized: table
+      mart:
+        +schema: mart
+        +materialized: table
+      meta:
+        +schema: meta
+        +materialized: view
 
 seeds:
   kpdw:
@@ -159,6 +174,10 @@ seeds:
       +database: anena
       +schema: meta
       +tags: ["anena"]
+    lawinenunfaelle:
+      +database: lawinenunfaelle
+      +schema: meta
+      +tags: ["lawinenunfaelle"]
 
 data_tests:
   kpdw:

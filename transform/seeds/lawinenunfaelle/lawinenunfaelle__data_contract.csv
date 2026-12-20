@@ -1,0 +1,13 @@
+attribute,value
+product,lawinenunfaelle
+title,Lawinenunfälle Schweiz; Österreich (Tirol) und Frankreich in einem Schema
+owner,Kev
+source,Data Products slf; euregio und anena (deren Marts); keine eigenen Rohdaten
+license,pro Zeile in den Spalten license und is_shareable: SLF CC BY 4.0; Euregio CC BY 4.0 erst ab 1.10.2026; ANENA keine Lizenz
+attribution,pro Zeile in der Spalte attribution (CC BY verlangt die Quellenangabe)
+sharing,nur mart.fct_avalanche_accident_public darf nach aussen (z. B. Serving-DB); mart.fct_avalanche_accident ist privat
+coverage,ungleich: SLF ab 1936 (bis 1970 nur tödliche); Tirol ab 1993 (Meldungen; früh lückenhaft); Frankreich ab 1980 (bis 1999 nur tödliche; 2023/24 fehlt); siehe meta.coverage und Spalte coverage_scope
+refresh,nach slf_dbt_job oder lawinen_ausland_dbt_job (Sensor lawinenunfaelle_dbt_after_upstream)
+timezone,accident_date als Lokaldatum; accident_at nur Euregio (UTC)
+grain_fct_avalanche_accident,eine Zeile pro Unfall und Quelle
+interfaces,lawinenunfaelle.mart.dim_date; lawinenunfaelle.mart.fct_avalanche_accident; lawinenunfaelle.mart.fct_avalanche_accident_public; lawinenunfaelle.mart.agg_accident_season

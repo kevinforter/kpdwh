@@ -11,6 +11,8 @@ from kpdw.transform import (
     kpdw_dbt_assets,
     lawinen_ausland_dbt_after_raw,
     lawinen_ausland_dbt_job,
+    lawinenunfaelle_dbt_after_upstream,
+    lawinenunfaelle_dbt_job,
     meteoschweiz_dbt_after_raw,
     meteoschweiz_dbt_job,
     meteoschweiz_historical_backfill_job,
@@ -43,6 +45,7 @@ defs = dg.Definitions(
         openmeteo_dbt_job,
         lawinen_ausland_job,
         lawinen_ausland_dbt_job,
+        lawinenunfaelle_dbt_job,
     ],
     schedules=[
         landing_archive_schedule,
@@ -53,6 +56,9 @@ defs = dg.Definitions(
         openmeteo_schedule,
         lawinen_ausland_schedule,
     ],
-    sensors=[meteoschweiz_dbt_after_raw, slf_dbt_after_raw, openmeteo_dbt_after_raw, lawinen_ausland_dbt_after_raw],
+    sensors=[
+        meteoschweiz_dbt_after_raw, slf_dbt_after_raw, openmeteo_dbt_after_raw, lawinen_ausland_dbt_after_raw,
+        lawinenunfaelle_dbt_after_upstream,
+    ],
     resources={"dbt": dbt_resource},
 )

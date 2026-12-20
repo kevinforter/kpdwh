@@ -1,4 +1,4 @@
-# Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo, Euregio, ANENA)
+# Data Products mit dbt (MeteoSchweiz, SLF, Open-Meteo, Euregio, ANENA, Lawinenunfälle)
 
 dbt rechnet auf dem Databricks SQL Warehouse, Dagster steuert (dagster-dbt). Jedes dbt-Modell ist in Dagster ein
 Asset direkt hinter den raw-Assets, die Lineage geht also von der API bis zum Mart.
@@ -62,6 +62,13 @@ Die XLSX liest das Makro `excel_records` (`transform/macros/excel.sql`): jüngst
 klein und ohne Akzente. Die Sphinx-Exporte (18 Spalten) und die Tabelle 2024/25 (37 Spalten) landen in einem
 Modell; was eine Datei nicht hat, bleibt NULL. Keine Lizenz angegeben: nur privat.
 
+### Lawinenunfälle CH/AT/FR (`lawinenunfaelle.*`)
+
+Zusammenführung der Unfälle aus `slf`, `euregio` und `anena` (liest nur deren Marts, kein stg):
+`ods.accident`, `mart.fct_avalanche_accident` (privat), `mart.fct_avalanche_accident_public` (View, nur
+`is_shareable`), `mart.agg_accident_season`, `mart.dim_date`, `meta.unmapped_value`. Mapping der Quellcodes,
+Abdeckung und Lizenz in Seeds. Details: [lawinenunfaelle.md](lawinenunfaelle.md).
+
 ### meta (pro Produkt)
 
 | Tabelle | Quelle |
@@ -112,6 +119,8 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
 - Gruppen `meteoschweiz` und `slf` in Dagster, Jobs `meteoschweiz_dbt_job` und `slf_dbt_job` (`dbt build` = run + test).
 - Gruppen `euregio` und `anena`, gemeinsamer Job `lawinen_ausland_dbt_job`, Sensor `lawinen_ausland_dbt_after_raw`
   (nach `lawinen_ausland_job`, startet gestoppt).
+- Gruppe `lawinenunfaelle`, Job `lawinenunfaelle_dbt_job`, Sensor `lawinenunfaelle_dbt_after_upstream` (nach
+  `slf_dbt_job` oder `lawinen_ausland_dbt_job`, startet gestoppt).
 - Sensoren `meteoschweiz_dbt_after_raw` (nach `meteoschweiz_job`) und `slf_dbt_after_raw` (nach `slf_daily_job` /
   `slf_weekly_job`). Starten gestoppt. Von Hand materialisierte raw-Assets lösen sie nicht aus.
 - Tests stehen zuerst auf `warn` (Formate an echten Dateien bestätigen), Schlüssel-Tests auf `error`.
@@ -124,6 +133,7 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
    CREATE CATALOG IF NOT EXISTS slf COMMENT 'Data Product SLF (CC BY 4.0, Quelle: SLF)';
    CREATE CATALOG IF NOT EXISTS euregio COMMENT 'Data Product Euregio-Lawinenereignisse (avalanche.report; LAWIS-Historie nicht offen lizenziert)';
    CREATE CATALOG IF NOT EXISTS anena COMMENT 'Data Product ANENA-Lawinenunfälle Frankreich (keine Lizenz, nur privat)';
+   CREATE CATALOG IF NOT EXISTS lawinenunfaelle COMMENT 'Data Product Lawinenunfälle CH/AT/FR (privat; öffentlich nur mart.fct_avalanche_accident_public)';
    ```
    Die Schemas `stg`, `ods`, `mart`, `meta` legt dbt selbst an. Gehört das Token einem anderen Principal als die
    Catalogs, braucht es zusätzlich `GRANT USE CATALOG, CREATE SCHEMA ON CATALOG meteoschweiz TO …` (ebenso `slf`)

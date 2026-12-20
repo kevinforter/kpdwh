@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: meta_lawinenunfaelle__unmapped_value
+    description: "Quellcodes, die im Seed value_map fehlen (lawinenunfaelle.meta.unmapped_value). Soll leer sein (Test tests/lawinenunfaelle/unmapped_value_empty.sql)."
+
+seeds:
+  - name: lawinenunfaelle__data_contract
+    description: "Data Contract: Owner, Lizenz, Weitergabe (lawinenunfaelle.meta.data_contract)."
+  - name: lawinenunfaelle__glossary
+    description: "Fachbegriffe und gemeinsame Werte (lawinenunfaelle.meta.glossary)."
+  - name: lawinenunfaelle__source
+    description: "Quellen mit Lizenz, Quellenangabe und Datum, ab dem Zeilen weitergegeben werden dürfen (lawinenunfaelle.meta.source)."
+    config:
+      column_types: {shareable_from: date}
+  - name: lawinenunfaelle__coverage
+    description: "Abdeckung pro Quelle und Zeitraum: all, fatal_only, reported, missing (lawinenunfaelle.meta.coverage)."
+    config:
+      column_types: {valid_from: date, valid_to: date}
+  - name: lawinenunfaelle__value_map
+    description: "Abbildung der Quellcodes (Aktivität, Auslöser, Lawinenart) auf gemeinsame Werte (lawinenunfaelle.meta.value_map)."
+    config:
+      column_types: {attribute: string, source: string, source_value: string, value: string}

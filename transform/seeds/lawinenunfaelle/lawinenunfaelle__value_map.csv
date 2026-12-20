@@ -1,0 +1,42 @@
+attribute,source,source_value,value
+activity,slf,tour,touring
+activity,slf,offpiste,offpiste
+activity,slf,transportation corridor,transport_route
+activity,slf,transportation.corridor,transport_route
+activity,slf,building,building
+activity,slf,"other, mixed or unknown",unknown
+activity,slf,other,other
+activity,euregio,touring,touring
+activity,euregio,freeriding,offpiste
+activity,euregio,skiingsnowboarding,offpiste
+activity,euregio,mountaineering,mountaineering
+activity,euregio,iceclimbing,mountaineering
+activity,euregio,hikingonfoot,hiking_snowshoe
+activity,euregio,snowshoeing,hiking_snowshoe
+activity,euregio,insidevehicle,transport_route
+activity,euregio,insidebuilding,building
+activity,euregio,unknown,unknown
+activity,anena,randonnée,touring
+activity,anena,hors-piste,offpiste
+activity,anena,piste,piste
+activity,anena,alpinisme,mountaineering
+activity,anena,autre,other
+activity,anena,autre non récréatif,other
+activity,anena,minage,work_control
+activity,anena,damage,work_control
+activity,anena,secours,rescue
+activity,anena,voie de communication,transport_route
+activity,anena,habitation,building
+trigger,euregio,person,human
+trigger,euregio,natural,natural
+trigger,euregio,unknown,unknown
+trigger,anena,accidentelle soi-même,human
+trigger,anena,accidentelle tiers,human
+trigger,anena,naturelle,natural
+trigger,anena,naturelle sérac/corniche,natural
+avalanche_type,euregio,slab,slab
+avalanche_type,euregio,loose,loose
+avalanche_type,euregio,glide,glide
+avalanche_type,euregio,unknown,unknown
+avalanche_type,anena,linéaire,slab
+avalanche_type,anena,ponctuel,loose

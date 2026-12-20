@@ -7,6 +7,7 @@ select
     report_status,
     country,
     region_code,
+    query_region,
     avalanche_region,
     warning_service,
     location,
@@ -22,12 +23,15 @@ select
     start_zone_elevation_m,
     start_zone_incline_deg,
     trigger,
+    person_involvement,
     number_involved,
     number_dead,
     number_injured,
     number_fully_buried,
     number_partly_buried,
+    number_uninjured,
     is_fatal,
     activity,
+    terrain_type,
     is_open_license
 from {{ ref('ods_euregio__incident') }}

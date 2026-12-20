@@ -1,0 +1,4 @@
+source,source_name,country,upstream_model,license,license_restricted,attribution,source_url,shareable_from
+slf,WSL-Institut für Schnee- und Lawinenforschung SLF,CH,slf.mart.fct_avalanche_accident,CC BY 4.0,,Quelle: SLF (www.slf.ch),https://www.envidat.ch/dataset/avalanche-accidents-in-switzerland-since-1970-71,1900-01-01
+euregio,Lawinenwarndienste Tirol und Kärnten über avalanche.report,AT,euregio.mart.fct_avalanche_incident,CC BY 4.0,keine offene Lizenz (aus LAWIS importiert vor dem 1.10.2026),Quelle: avalanche.report / Lawinenwarndienst Tirol,https://avalanche.report/incidents,2026-10-01
+anena,Association Nationale pour l'Étude de la Neige et des Avalanches (ANENA),FR,anena.mart.fct_avalanche_accident,keine Lizenz angegeben,keine Lizenz angegeben,Quelle: ANENA,https://anena.org/accidents/archives-et-donnees-daccidents-davalanche-en-france/,

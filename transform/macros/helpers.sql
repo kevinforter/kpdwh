@@ -51,3 +51,12 @@
         end as meteo_season
     from (select explode(sequence(date'{{ start_date }}', date_add(current_date(), 366), interval 1 day)) as d)
 {%- endmacro %}
+
+
+{#- Gemeindename -> Join-Schlüssel: klein, ohne Akzente und Satzzeichen, St/Ste ausgeschrieben
+    («St Etienne» = «Saint-Étienne»). -#}
+{% macro commune_key(expr) -%}
+    {%- set plain = "translate(replace(lower(" ~ expr ~ "), 'œ', 'oe'), 'àâäçéèêëîïôöùûüÿ', 'aaaceeeeiioouuuy')" -%}
+    {%- set words = "trim(regexp_replace(" ~ plain ~ ", '[^a-z0-9]+', ' '))" -%}
+    regexp_replace(regexp_replace({{ words }}, '(^| )st(?= |$)', '$1saint'), '(^| )ste(?= |$)', '$1sainte')
+{%- endmacro %}

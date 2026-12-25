@@ -27,6 +27,12 @@ models:
         description: "ISO-Land: CH, AT (bzw. IT), FR"
       - name: region_code
         description: "CH-<Kanton>, AT-07 (Tirol), AT-02 (Kärnten), FR-<Département>"
+      - name: latitude
+        description: "Anrissgebiet; bei location_quality = commune_centre nur der Mittelpunkt der Gemeinde (ungefähr)"
+      - name: longitude
+        description: "wie latitude"
+      - name: location_quality
+        description: "Genauigkeit laut Quelle (SLF Meter, Euregio within…m, ANENA coordinates_start_zone); commune_centre = ungefähr, Mittelpunkt der Gemeinde (ANENA ohne Koordinaten)"
       - name: activity
         description: "touring, offpiste, piste, mountaineering, hiking_snowshoe, transport_route, building, work_control, rescue, other, unknown"
       - name: trigger

@@ -18,3 +18,9 @@ models:
               arguments:
                 to: ref('mart_anena__dim_date')
                 field: date_day
+      - name: insee_code
+        description: "Amtlicher Code der zugeordneten Gemeinde; NULL = Name nicht zugeordnet"
+      - name: commune_latitude
+        description: "Mittelpunkt der Gemeinde, nur ungefähr. Genaue Koordinaten stehen in latitude/longitude (erst ab 2024/25)"
+      - name: commune_longitude
+        description: "wie commune_latitude"

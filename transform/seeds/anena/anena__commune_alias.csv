@@ -1,0 +1,187 @@
+departement,commune_source,target_departement,target_commune
+73,Val Isère,73,Val-d'Isère
+73,Saint Martin Belleville,73,Saint-Martin-de-Belleville
+73,Saint Martin De Belleville (val Thorens),73,Saint-Martin-de-Belleville
+73,St Martin De Belleville (les Ménuires),73,Saint-Martin-de-Belleville
+73,Val Thorens,73,Saint-Martin-de-Belleville
+73,Les Belleville Val Thorens,73,Saint-Martin-de-Belleville
+73,Macot,73,Mâcot-la-Plagne
+73,La Plagne,73,La Plagne Tarentaise
+73,Bellentre La Plagne,73,Bellentre
+73,Montchavin,73,Bellentre
+73,Pralognan,73,Pralognan-la-Vanoise
+73,Champagny,73,Champagny-en-Vanoise
+73,Lanslebourg,73,Lanslebourg-Mont-Cenis
+73,Val Cenis Lanslebourg,73,Lanslebourg-Mont-Cenis
+73,Valcenis,73,Val-Cenis
+73,Méribel,73,Les Allues
+73,Méribel Mottaret,73,Les Allues
+73,Les Allues Méribel,73,Les Allues
+73,Les Allutes,73,Les Allues
+73,Sainte Foy,73,Sainte-Foy-Tarentaise
+73,Saint Foy Tarentaise,73,Sainte-Foy-Tarentaise
+73,St Foy,73,Sainte-Foy-Tarentaise
+73,Saint Bon,73,Courchevel
+73,Saint Bon Tarentaise,73,Courchevel
+73,St Bon Courchevel,73,Courchevel
+73,La Perrière,73,Courchevel
+73,Les Avanchers,73,Les Avanchers-Valmorel
+73,Valmorel,73,Les Avanchers-Valmorel
+73,Villarodin,73,Villarodin-Bourget
+73,Villarodin Le Bourget,73,Villarodin-Bourget
+73,La Norma,73,Villarodin-Bourget
+73,Valfréjus,73,Modane
+73,Fontcouverte,73,Fontcouverte-la-Toussuire
+73,Le Corbier,73,Villarembert
+73,Peisey,73,Peisey-Nancroix
+73,St Colomban,73,Saint-Colomban-des-Villards
+73,Saint Collomban,73,Saint-Colomban-des-Villards
+73,Saint Colomban Les Villards,73,Saint-Colomban-des-Villards
+73,Saint Sorlin,73,Saint-Sorlin-d'Arves
+73,St Sorlin Arves,73,Saint-Sorlin-d'Arves
+73,St Martin La Porte,73,Saint-Martin-de-la-Porte
+73,Saint François Longchamps,73,Saint-François-Longchamp
+73,Ecole En Bauges,73,École
+73,Ecoles En Bauges,73,École
+73,Arêche,73,Beaufort
+73,Arêches,73,Beaufort
+73,Arêche Beaufort,73,Beaufort
+73,Arêches Beaufort,73,Beaufort
+73,Arêche Beaufor,73,Beaufort
+73,Montricher,73,Montricher-Albanne
+73,Montricher Albane,73,Montricher-Albanne
+73,Montricher Albanne (karellis),73,Montricher-Albanne
+73,Montgellaffrey,73,Montgellafrey
+73,Labathie,73,La Bâthie
+73,Centron,73,Aime-la-Plagne
+73,Monsapey,73,Montsapey
+73,Aillons Le Vieux,73,Aillon-le-Vieux
+73,Ceillac,05,Ceillac
+73,Chevaline,74,Chevaline
+73,Faverges Seythenex,74,Faverges-Seythenex
+74,Chamonix,74,Chamonix-Mont-Blanc
+74,Saint Gervais,74,Saint-Gervais-les-Bains
+74,St Nicolas De Véroce,74,Saint-Gervais-les-Bains
+74,St Nicolas Véroce,74,Saint-Gervais-les-Bains
+74,Les Contamines,74,Les Contamines-Montjoie
+74,Contamines,74,Les Contamines-Montjoie
+74,Flaine,74,Arâches-la-Frasse
+74,Araches,74,Arâches-la-Frasse
+74,Sixt,74,Sixt-Fer-à-Cheval
+74,Le Petit Bornand,74,Glières-Val-de-Borne
+74,Le Petit Bornand Des Glières,74,Glières-Val-de-Borne
+74,Morzine-avoriaz,74,Morzine
+74,Avoriaz,74,Morzine
+74,Vallorcines,74,Vallorcine
+74,Thollon,74,Thollon-les-Mémises
+74,Seythenex,74,Faverges-Seythenex
+74,Faverges,74,Faverges-Seythenex
+74,Le Bouchet,74,Le Bouchet-Mont-Charvin
+74,Le Bouchet Montcharvin,74,Le Bouchet-Mont-Charvin
+74,La Giettaz,73,La Giettaz
+74,Notre Dame De Bellecombe,73,Notre-Dame-de-Bellecombe
+05,Pelvoux,05,Vallouise-Pelvoux
+05,Vallouise,05,Vallouise-Pelvoux
+05,Monêtier,05,Le Monêtier-les-Bains
+05,Le Monêtier,05,Le Monêtier-les-Bains
+05,Le Monetier Mes Bains,05,Le Monêtier-les-Bains
+05,Villeneuve La Salle,05,La Salle-les-Alpes
+05,Villard D'arêne,05,Villar-d'Arêne
+05,Villars D'arêne,05,Villar-d'Arêne
+05,Villar Arene,05,Villar-d'Arêne
+05,Molines,05,Molines-en-Queyras
+05,St Etienne En Dévoluy,05,Dévoluy
+05,St Etienne En Dévoluy (super Dévoluy),05,Dévoluy
+05,St Etienne Dévoluy,05,Dévoluy
+05,Agnières En Dévoluy,05,Dévoluy
+05,St Disdier,05,Dévoluy
+05,Aiguille,05,Aiguilles
+05,Freissinière,05,Freissinières
+05,Orcière,05,Orcières
+05,Orcières Merlette,05,Orcières
+05,Montegenèvre,05,Montgenèvre
+05,Plampinet,05,Névache
+05,Saint Paul Sur Ubaye,04,Saint-Paul-sur-Ubaye
+38,Oz En Oisans,38,Oz
+38,Laval,38,Laval-en-Belledonne
+38,Alpe D'huez,38,Huez
+38,Alpe Huez,38,Huez
+38,Clavans,38,Clavans-en-Haut-Oisans
+38,Besse En Oisans,38,Besse
+38,Auris En Oisans,38,Auris
+38,Saint Agnès,38,Sainte-Agnès
+38,Prapoutel,38,Les Adrets
+38,Livet Gavet,38,Livet-et-Gavet
+38,Saint Christophe,38,Saint-Christophe-en-Oisans
+38,La Berarde,38,Saint-Christophe-en-Oisans
+38,St Christophe S/ Guiers,38,Saint-Christophe-sur-Guiers
+38,La Ruchère,38,Saint-Christophe-sur-Guiers
+38,La Ferrière D'allevard,38,La Ferrière
+38,Rivier D'allemond,38,Allemond
+38,Corrençon,38,Corrençon-en-Vercors
+38,Tremini,38,Tréminis
+38,Notre Dame De La Salette,38,La Salette-Fallavaux
+38,La Salette Falavaux,38,La Salette-Fallavaux
+38,Saint Pierre Chartreuse,38,Saint-Pierre-de-Chartreuse
+38,Le Perrier,38,Le Périer
+38,Le Sappey,38,Le Sappey-en-Chartreuse
+38,Villards De Lans,38,Villard-de-Lans
+38,Ailefroide,05,Vallouise-Pelvoux
+65,Cauteret,65,Cauterets
+65,Bagnère De Bigorre,65,Bagnères-de-Bigorre
+65,Bagneres,65,Bagnères-de-Bigorre
+65,La Mongie,65,Bagnères-de-Bigorre
+65,St Lary,65,Saint-Lary-Soulan
+65,Vieille Aure,65,Vielle-Aure
+65,Barège,65,Barèges
+04,La Foux D'allos,04,Allos
+04,La Foux,04,Allos
+04,Les Orres,05,Les Orres
+04,St Paul S/ Ubaye,04,Saint-Paul-sur-Ubaye
+04,Méolans,04,Méolans-Revel
+04,Uvernet,04,Uvernet-Fours
+04,Uvernet Four,04,Uvernet-Fours
+04,Pra Loup,04,Uvernet-Fours
+04,Colmars Les Alpes,04,Colmars
+04,La Condamine,04,La Condamine-Châtelard
+04,Saint Anne La Condamine,04,La Condamine-Châtelard
+04,Enchastraye,04,Enchastrayes
+04,Sauzé,04,Enchastrayes
+04,Haute-duye,04,Hautes-Duyes
+06,Saint Dalmas,06,Saint-Dalmas-le-Selvage
+06,Saint Dalmas De Selvage,06,Saint-Dalmas-le-Selvage
+06,Isola 2000,06,Isola
+06,St Etienne Tinee,06,Saint-Étienne-de-Tinée
+06,Auron,06,Saint-Étienne-de-Tinée
+06,Valberg,06,Péone
+06,Saint Dalmas De Tende,06,Tende
+09,Hospitalet,09,L'Hospitalet-près-l'Andorre
+09,L'hospitalet Pré L'andorre,09,L'Hospitalet-près-l'Andorre
+15,Mandailles,15,Mandailles-Saint-Julien
+15,Albepierre,15,Albepierre-Bredons
+31,Gouaux De L'arboust,31,Gouaux-de-Larboust
+31,Boutx Le Mourtis,31,Boutx
+39,Métabief,25,Métabief
+63,Besse St Anastaise,63,Besse-et-Saint-Anastaise
+64,Artouste,64,Laruns
+64,Gourette,64,Eaux-Bonnes
+64,Eaux-bonne (gourette),64,Eaux-Bonnes
+64,Arette La Pierre St Martin,64,Arette
+64,Lauvie Sauviron,64,Louvie-Soubiron
+66,Rieutort,66,Puyvalador
+66,Err Puigmal,66,Err
+66,Eynes,66,Eyne
+66,St Pierre Del Forcats,66,Saint-Pierre-dels-Forcats
+68,Stockersohn,68,Storckensohn
+68,Stosswhir,68,Stosswihr
+83,Brantes,84,Brantes
+73,Verneil,73,Le Verneil
+73,Cote D'aime,73,La Côte-d'Aime
+63,Le Mont Dore,63,Mont-Dore
+38,Bourg D'oisans,38,Le Bourg-d'Oisans
+38,Freney D'oisans,38,Le Freney-d'Oisans
+38,Deux Alpes,38,Les Deux Alpes
+74,Grand Bornand,74,Le Grand-Bornand
+74,Contamines Montjoie,74,Les Contamines-Montjoie
+05,Les Crots,05,Crots
+05,Monetier Les Bains,05,Le Monêtier-les-Bains

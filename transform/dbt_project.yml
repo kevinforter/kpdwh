@@ -174,6 +174,11 @@ seeds:
       +database: anena
       +schema: meta
       +tags: ["anena"]
+      # Codes mit führender Null (Département 04, INSEE 04006) und Corse 2A/2B
+      anena__commune:
+        +column_types: {departement: string, insee_code: string}
+      anena__commune_alias:
+        +column_types: {departement: string, target_departement: string}
     lawinenunfaelle:
       +database: lawinenunfaelle
       +schema: meta

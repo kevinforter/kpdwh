@@ -29,6 +29,8 @@ Marts (die veröffentlichten Schnittstellen), nie stg oder ods.
 | `accident_date` | date | Lokaldatum (Europe/Vienna) | date |
 | `region_code` | `CH-<Kanton>` | `AT-07`, `AT-02` | `FR-<Département>` |
 | `location` | Gemeinde | Ortsangabe | Site, sonst Gemeinde |
+| `latitude`, `longitude` | ja | ja | 2024/25 genau, sonst Gemeindemittelpunkt |
+| `location_quality` | Genauigkeit in m | `within…m`, `exact` | `coordinates_start_zone` oder `commune_centre` (ungefähr) |
 | `h3_cell_r8` | ja | ja | nur 2024/25 (Koordinaten) |
 | `aspect` | wie Quelle | wie Quelle | `O` → `W` (NO → NW) |
 | `avalanche_type` | – (unknown) | slab/loose/glide | linéaire → slab, ponctuel → loose |

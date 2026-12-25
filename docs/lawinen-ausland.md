@@ -85,6 +85,20 @@ tödliche Unfälle (`is_fatal_only_period`), 2023/24 fehlt (nur PDF).
 Fügt ANENA einmal Titelzeilen über der Kopfzeile ein: Var `anena_excel_header_rows: 0` (sucht dann die Zeile, in der
 eine Zelle mit «Date» beginnt). Daten auf einem anderen Blatt: Var `anena_excel_data_address`.
 
+### Ungefähre Lage (Gemeindemittelpunkt)
+
+ANENA liefert Koordinaten erst in der Tabelle 2024/25. Für alle anderen Unfälle steht in
+`anena.mart.fct_avalanche_accident` der Mittelpunkt der Gemeinde (`commune_latitude`, `commune_longitude`,
+`insee_code`); `latitude`/`longitude` bleiben den Koordinaten der Quelle vorbehalten. Der Unfallort kann mehrere
+Kilometer daneben liegen: nicht für Höhe, Exposition, Wetter oder H3-Auswertungen verwenden.
+
+- Seed `anena__commune.csv`: Gemeinden der vorkommenden Départements mit Mittelpunkt, auch frühere (associées,
+  déléguées). Quelle: [geo.api.gouv.fr](https://geo.api.gouv.fr/decoupage-administratif/communes), Stand Dez 2026.
+  Korsika steht unter `20`, wie in den ANENA-Dateien.
+- Seed `anena__commune_alias.csv`: Zuordnung von Hand für Schreibweisen («Chamonix»), fusionierte Gemeinden
+  («Saint Bon» → Courchevel), Orte und Skigebiete («Val Thorens») und falsche Départements.
+- Neue Namen ohne Zuordnung meldet der Test `commune_unmatched` (warn): Zeile im Alias-Seed ergänzen.
+
 ### Nach dem ersten Lauf prüfen
 
 Beide Modelle sind mit Spark 4.3 an echten Daten getestet (Euregio: Tirol 2005/06 und 2024/25; ANENA: alle 6 XLSX).

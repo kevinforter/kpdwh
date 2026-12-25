@@ -9,3 +9,5 @@ file_family,Zeitraum der Quelldatei laut Dateiname (z. B. 1980-1990); jüngste L
 code accident,Kennung der ANENA: Saison (z. B. 2425); Département; laufende Nummer
 SAT,Situation avalanche typique (Lawinenproblem); SAT1 und SAT2 ab 2024/25
 ZD,Zone de départ (Anrissgebiet)
+commune_centre,Mittelpunkt der Gemeinde als ungefähre Lage; wenn ANENA keine Koordinaten nennt (vor 2024/25)
+commune_alias,Zuordnung von Hand: Schreibweisen; fusionierte Gemeinden; Orte und Skigebiete zur amtlichen Gemeinde

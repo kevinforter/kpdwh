@@ -11,7 +11,7 @@ select
     sum(coalesce(number_dead, 0)) as dead,
     sum(number_caught) as caught,
     sum(number_fully_buried) as fully_buried,
-    round(avg(case when latitude is not null then 1.0 else 0.0 end), 3) as share_with_coordinates,
+    round(avg(case when latitude is not null and coalesce(location_quality, '') <> 'commune_centre' then 1.0 else 0.0 end), 3) as share_with_coordinates,
     count_if(is_shareable) as shareable_accidents
 from {{ ref('ods_lawinenunfaelle__accident') }}
 group by all

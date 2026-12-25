@@ -1,6 +1,16 @@
 version: 2
 
 models:
+  - name: ods_anena__commune_location
+    description: "Mittelpunkt pro Gemeindename, amtliche Namen und Schreibweisen der ANENA (anena.ods.commune_location). Eindeutig pro departement und commune_key."
+    columns:
+      - name: commune_key
+        description: "Name ohne Akzente und Satzzeichen, klein (Makro commune_key)"
+        data_tests: [not_null: {config: {severity: error}}]
+      - name: latitude
+        data_tests: [not_null: {config: {severity: error}}]
+      - name: is_alias
+        description: "true = Zuordnung von Hand (Seed commune_alias)"
   - name: ods_anena__accident
     description: "Lawinenunfälle Frankreich, aktueller Stand pro Zeitraum (anena.ods.accident). Quelle «ANENA», keine Lizenz: nur privat."
     columns:

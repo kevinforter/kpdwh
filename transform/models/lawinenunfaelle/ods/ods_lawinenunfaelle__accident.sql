@@ -4,6 +4,8 @@
 --
 -- Euregio meldet auch Lawinen ohne Personen. Ein Unfall ist dort: personInvolvement = Yes, Beteiligte > 0
 -- oder Tote > 0 (SLF und ANENA erfassen nur Lawinen mit erfassten Personen).
+--
+-- ANENA nennt vor 2024/25 nur die Gemeinde: dort steht deren Mittelpunkt, mit location_quality = commune_centre.
 
 {%- set cols = [
     'source', 'source_accident_key', 'source_accident_id', 'accident_date', 'accident_at',
@@ -15,6 +17,8 @@
 ] %}
 
 {%- set shareable = "(coalesce(u.accident_date >= s.shareable_from, false) and coalesce(u.is_open_license_upstream, true))" %}
+
+{%- set exact = "latitude is not null and longitude is not null" %}
 
 with slf as (
     select
@@ -109,10 +113,14 @@ anena as (
         case when departement is not null then concat('FR-', departement) end as region_code,
         coalesce(massif, departement) as region_name,
         coalesce(site, commune) as location,
-        latitude,
-        longitude,
+        -- Ohne vollständige Koordinaten der Quelle: Mittelpunkt der Gemeinde, ungefähr (ohne H3-Zelle)
+        case when {{ exact }} then latitude else commune_latitude end as latitude,
+        case when {{ exact }} then longitude else commune_longitude end as longitude,
         h3_cell_r8,
-        case when latitude is not null then 'coordinates_start_zone' end as location_quality,
+        case
+            when {{ exact }} then 'coordinates_start_zone'
+            when commune_latitude is not null then 'commune_centre'
+        end as location_quality,
         cast(altitude_m as double) as elevation_m,
         aspect as aspect_source_value,
         cast(null as double) as incline_deg,

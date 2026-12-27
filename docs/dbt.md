@@ -123,6 +123,8 @@ Darum sind die stg-Modelle mit `full_refresh: false` geschützt. Ein `dbt build 
   `slf_dbt_job` oder `lawinen_ausland_dbt_job`, startet gestoppt).
 - Sensoren `meteoschweiz_dbt_after_raw` (nach `meteoschweiz_job`) und `slf_dbt_after_raw` (nach `slf_daily_job` /
   `slf_weekly_job`). Starten gestoppt. Von Hand materialisierte raw-Assets lösen sie nicht aus.
+- Sensor `motherduck_after_dbt`: kopiert nach jedem dbt-Job die Marts nach MotherDuck (startet gestoppt), Details:
+  [motherduck.md](motherduck.md).
 - Tests stehen zuerst auf `warn` (Formate an echten Dateien bestätigen), Schlüssel-Tests auf `error`.
 
 ## Einrichtung

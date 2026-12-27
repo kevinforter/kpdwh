@@ -27,7 +27,7 @@ jobs:
 
       - name: Unit-Tests
         run: |
-          pip install pytest
+          pip install pytest "duckdb==2.0.1" "pyarrow>=18"
           pytest -q dagster/tests
 
       - name: Image bauen (amd64, nur lokal)

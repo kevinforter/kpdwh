@@ -5,5 +5,9 @@ databricks-sdk>=0.72   # ab 0.72 Downloads beliebiger Grösse aus Volumes
 # dbt (transform/) auf dem Databricks SQL Warehouse, orchestriert über dagster-dbt
 dagster-dbt
 dbt-databricks>=1.13,<1.14
+# Marts nach MotherDuck (kpdw/motherduck.py). DuckDB fest: MotherDuck unterstützt nur Versionen bis 2.0.1 (Dez 2026),
+# vor einem Update prüfen: https://motherduck.com/docs/troubleshooting/version-lifecycle-schedules/
+duckdb==2.0.1
+pyarrow>=18
 # später, wenn du sie brauchst:
 # dagster-databricks

@@ -7,6 +7,7 @@ Diese Entscheide ersetzen die entsprechenden Teile in `architektur.md` (v0.1).
 | Orchestrierung | **Dagster**, selbst gehostet (Podman lokal, später Raspberry Pi) | Prefect Cloud |
 | Lake / Landing | **Unity Catalog Managed Volumes** | Cloudflare R2, Google Drive |
 | Ladeprinzip | **ELT**: Rohdaten unverändert laden, Transformation nur in **dbt** | – |
+| Serving | **MotherDuck**: Kopie der Marts für AvaDash, Details: [motherduck.md](motherduck.md) | AvaDash direkt auf Databricks |
 | CI/CD | GitHub Actions: Dagster-Definitionen prüfen, Image nach GHCR (amd64 + arm64); Host zieht das Image | – |
 
 ## Namenskonvention

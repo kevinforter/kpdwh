@@ -1,8 +1,11 @@
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from kpdw.motherduck_core import MartTable, download, marts_from_manifest, upload
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kpdw"))
+from motherduck_core import MartTable, download, marts_from_manifest, upload  # noqa: E402
 
 
 def node(database, schema, alias, resource_type="model"):
